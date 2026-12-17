@@ -197,6 +197,12 @@ public sealed class SettingsForm : Form
 
 	private readonly ModernComboBox _languageCombo;
 
+	private readonly ModernTextBoxHost _filenameTemplateBox;
+
+	private readonly ModernNumericBox _maxStorageNum;
+
+	private readonly ModernToggleSwitch _autoCleanupToggle;
+
 	private readonly ModernComboBox _codecCombo;
 
 	private readonly ModernComboBox _encoderCombo;
@@ -299,14 +305,14 @@ public sealed class SettingsForm : Form
 			using Pen pen = new Pen(DarkTheme.BorderSubtle);
 			e.Graphics.DrawLine(pen, 0, 0, footer.Width, 0);
 		};
-		ModernButton modernButton = ModernButton.CreateAccent(LocalizationService.T("settings.save"), DarkTheme.AccentBlue, VectorIcon.None, 162);
-		modernButton.Location = new Point(footer.Width - 282, 14);
+		ModernButton modernButton = ModernButton.CreateAccent(LocalizationService.T("settings.save"), DarkTheme.AccentBlue, VectorIcon.None, 180);
+		modernButton.Location = new Point(footer.Width - 306, 14);
 		modernButton.Click += (object? _, EventArgs _) =>
 		{
 			SaveAndClose();
 		};
-		ModernButton modernButton2 = ModernButton.CreateSecondary(LocalizationService.T("settings.cancel"), VectorIcon.None, 96);
-		modernButton2.Location = new Point(footer.Width - 110, 14);
+		ModernButton modernButton2 = ModernButton.CreateSecondary(LocalizationService.T("settings.cancel"), VectorIcon.None, 100);
+		modernButton2.Location = new Point(footer.Width - 114, 14);
 		modernButton2.Click += (object? _, EventArgs _) =>
 		{
 			DialogResult = DialogResult.Cancel;
@@ -316,6 +322,7 @@ public sealed class SettingsForm : Form
 		Controls.AddRange(new Control[3] { sidebar, panel, footer });
 		int num = panel.Width - 54;
 		Panel panel2 = CreateScrollPage(panel);
+		panel2.AutoScrollMargin = new Size(0, 18);
 		ModernCard modernCard = new ModernCard
 		{
 			Location = new Point(22, 18),
@@ -326,11 +333,11 @@ public sealed class SettingsForm : Form
 		_outputDirBox = new ModernTextBoxHost
 		{
 			Location = new Point(16, 46),
-			Size = new Size(num - 134, 34),
+			Size = new Size(num - 160, 34),
 			Text = _draft.OutputDirectory
 		};
-		ModernButton modernButton3 = ModernButton.CreateSecondary(LocalizationService.T("settings.general.browse"), VectorIcon.Folder, 96, 34);
-		modernButton3.Location = new Point(num - 110, 46);
+		ModernButton modernButton3 = ModernButton.CreateSecondary(LocalizationService.T("settings.general.browse"), VectorIcon.Folder, 122, 34);
+		modernButton3.Location = new Point(num - 136, 46);
 		modernButton3.Click += (object? _, EventArgs _) =>
 		{
 			using FolderBrowserDialog folderBrowserDialog = new FolderBrowserDialog
@@ -383,15 +390,63 @@ public sealed class SettingsForm : Form
 			Location = new Point(num - 226, num2),
 			Width = 210
 		};
-		_languageCombo.Items.AddRange(new object[3]
+		_languageCombo.Items.AddRange(new object[4]
 		{
 			new ComboItem(LocalizationService.AutoLanguage, LocalizationService.T("settings.language.auto")),
 			new ComboItem(LocalizationService.EnglishLanguage, LocalizationService.T("settings.language.en")),
-			new ComboItem(LocalizationService.TurkishLanguage, LocalizationService.T("settings.language.tr"))
+			new ComboItem(LocalizationService.TurkishLanguage, LocalizationService.T("settings.language.tr")),
+			new ComboItem(LocalizationService.GermanLanguage, LocalizationService.T("settings.language.de"))
 		});
 		SelectComboByValue(_languageCombo, LocalizationService.NormalizeLanguage(_draft.Language));
 		modernCard2.Controls.AddRange(new Control[2] { languageLabel, _languageCombo });
-		panel2.Controls.AddRange(new Control[2] { modernCard, modernCard2 });
+		ModernCard modernCardStorage = new ModernCard
+		{
+			Location = new Point(22, 530),
+			Size = new Size(num, 208),
+			Title = LocalizationService.T("settings.general.storage_card"),
+			TitleIcon = VectorIcon.Folder,
+			TitleAccent = DarkTheme.AccentPurple
+		};
+		AddFieldLabel(modernCardStorage, LocalizationService.T("settings.general.filename_template"), 16, 44);
+		_filenameTemplateBox = new ModernTextBoxHost
+		{
+			Location = new Point(16, 65),
+			Size = new Size(num - 32, 32),
+			Text = _draft.FilenameTemplate
+		};
+		Label tokensHintLabel = new Label
+		{
+			Text = LocalizationService.T("settings.general.filename_tokens_hint", string.Join(" ", FilenameTemplateService.SupportedTokens)),
+			Location = new Point(16, 101),
+			Size = new Size(num - 32, 18),
+			AutoEllipsis = true,
+			ForeColor = DarkTheme.TextMuted,
+			BackColor = DarkTheme.BgSurface,
+			Font = DarkTheme.FontSmall
+		};
+		Label maxStorageLabel = new Label
+		{
+			Text = LocalizationService.T("settings.general.max_storage_mb"),
+			Location = new Point(16, 130),
+			Size = new Size(num - 186, 24),
+			AutoEllipsis = true,
+			TextAlign = ContentAlignment.MiddleLeft,
+			ForeColor = DarkTheme.TextPrimary,
+			BackColor = DarkTheme.BgSurface,
+			Font = DarkTheme.FontBody
+		};
+		_maxStorageNum = new ModernNumericBox
+		{
+			Location = new Point(num - 156, 126),
+			Size = new Size(140, 32),
+			Minimum = 0m,
+			Maximum = 1048576m,
+			Increment = 512m,
+			Value = _draft.MaxStorageMb
+		};
+		_autoCleanupToggle = AddToggle(modernCardStorage, LocalizationService.T("settings.general.auto_cleanup"), 16, 168, num - 32, _draft.AutoCleanupOldRecordings);
+		modernCardStorage.Controls.AddRange(new Control[4] { _filenameTemplateBox, tokensHintLabel, maxStorageLabel, _maxStorageNum });
+		panel2.Controls.AddRange(new Control[3] { modernCard, modernCard2, modernCardStorage });
 		Panel panel3 = CreateScrollPage(panel);
 		ModernCard modernCard3 = new ModernCard
 		{
@@ -729,7 +784,7 @@ public sealed class SettingsForm : Form
 			panel7.Controls.AddRange(new Control[2] { label5, hotkeyCaptureBox });
 			num3 += 34;
 		}
-		ModernButton modernButton4 = ModernButton.CreateSecondary(LocalizationService.T("settings.hotkeys.reset_btn"), VectorIcon.Refresh, 174, 32);
+		ModernButton modernButton4 = ModernButton.CreateSecondary(LocalizationService.T("settings.hotkeys.reset_btn"), VectorIcon.Refresh, 198, 32);
 		modernButton4.Location = new Point(16, 426);
 		modernButton4.Click += (object? _, EventArgs _) =>
 		{
@@ -741,8 +796,8 @@ public sealed class SettingsForm : Form
 		Label label6 = new Label
 		{
 			Text = LocalizationService.T("settings.hotkeys.hint"),
-			Location = new Point(198, 434),
-			Size = new Size(num - 210, 20),
+			Location = new Point(222, 434),
+			Size = new Size(num - 234, 20),
 			AutoEllipsis = true,
 			ForeColor = DarkTheme.TextMuted,
 			BackColor = DarkTheme.BgSurface,
@@ -942,6 +997,10 @@ public sealed class SettingsForm : Form
 		_draft.EnableToastNotifications = _toastNotifToggle.Checked;
 		_draft.EnableSoundFeedback = _soundFeedbackToggle.Checked;
 		_draft.Language = LocalizationService.NormalizeLanguage(GetSelectedComboValue(_languageCombo, LocalizationService.AutoLanguage));
+		_draft.FilenameTemplate = (string.IsNullOrWhiteSpace(_filenameTemplateBox.Text) ? FilenameTemplateService.DefaultTemplate : _filenameTemplateBox.Text.Trim());
+		int maxStorageMb = (int)_maxStorageNum.Value;
+		_draft.MaxStorageMb = ((maxStorageMb <= 0) ? 0 : Math.Clamp(maxStorageMb, 100, 1048576));
+		_draft.AutoCleanupOldRecordings = _autoCleanupToggle.Checked;
 		if (Enum.TryParse<VideoCodecFamily>(GetSelectedComboValue(_codecCombo, "H264"), out var result))
 		{
 			_draft.VideoCodec = result;

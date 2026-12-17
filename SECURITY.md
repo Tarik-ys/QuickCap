@@ -6,9 +6,9 @@ Security updates are provided for the latest release line of **QuickCap**:
 
 | Version | Supported |
 | --- | --- |
-| `2.1.x` | Yes |
-| `2.0.x` | Upgrade to `2.1.x` |
-| `< 2.0.0` | No |
+| `2.2.x` | Yes |
+| `2.1.x` | Upgrade to `2.2.x` |
+| `< 2.1.0` | No |
 
 ## Reporting a Vulnerability
 
@@ -31,11 +31,17 @@ Maintainers aim to acknowledge private reports within **48 hours** and coordinat
 
 QuickCap is designed with strict local-first privacy:
 
-- **Zero Telemetry**: QuickCap contains no analytics SDKs, crash-reporting beacons, update checkers, or background network listeners.
-- **No Outbound Connections at Runtime**: Recording, Instant Replay buffering, audio capture, annotation overlays, and post-capture editing run 100% offline on your machine.
-- **Local-Only Configuration & Buffers**:
+- **Zero Telemetry & No Background Polling**: QuickCap contains no analytics SDKs, crash-reporting beacons, usage metrics, background update timers, or network listeners.
+- **Strictly Opt-In Update Check (`UpdateCheckService`)**: QuickCap makes **zero outbound network connections** during startup, recording, Instant Replay buffering, or idle tray operation. Only when the user explicitly clicks **Check for Updates...** in the system tray menu does `UpdateCheckService` issue a single read-only HTTPS `GET` request to the public GitHub Releases API (`https://api.github.com/repos/Tarik-ys/QuickCap/releases/latest`):
+  - Sends only minimal standard headers (`User-Agent: QuickCap/<version>` and `Accept: application/vnd.github+json`).
+  - Transmits zero device IDs, OS fingerprints, configuration files, or user identifiers.
+  - Never automatically downloads or executes updates; if a newer tag is published, QuickCap informs the user and opens the official GitHub Releases page only upon confirmation.
+- **100% Offline Capture & Media Pipeline**: Recording, Instant Replay buffering, WASAPI audio capture, live annotation overlays, filename templating (`FilenameTemplateService`), storage quota pruning (`StorageMaintenanceService`), and post-capture trimming or MP3 audio extraction (`MediaToolsService`) run completely offline on your machine.
+- **Local-Only Configuration, Path Safety & Buffers**:
   - Standard installs store `settings.json`, encoder cache, and logs in `%APPDATA%\QuickCap\`.
-  - Portable mode (`--portable`, `portable.flag`, or colocated `settings.json` / `data\settings.json`) keeps configuration inside the application directory.
+  - Portable mode (`--portable`, `portable.flag`, Scoop `persist: "data"`, or colocated `settings.json` / `data\settings.json`) keeps configuration inside the application directory.
+  - `FilenameTemplateService.SanitizeSegment` strips path separators, traversal sequences (`..`), and invalid filename characters while guarding Windows reserved device names (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`).
+  - `StorageMaintenanceService.PruneOldRecordings` operates strictly within the configured media directory, excludes active/newly created files, and runs only when both `AutoCleanupOldRecordings` is enabled and `MaxStorageMb > 0`.
   - Instant Replay buffers reside strictly in temporary local segments and are deleted cleanly when Instant Replay stops or exits.
 
 ## Verifying Release Archives & FFmpeg Binaries (SHA-256)
@@ -55,7 +61,7 @@ Confirm the computed lowercase SHA-256 hash matches the corresponding entry in `
 
 ### Verify FFmpeg When Building from Source
 
-QuickCap does not commit binary executables (`ffmpeg.exe`, `*.dll`, `*.exe`) to Git. When building locally or in CI, `scripts/download-ffmpeg.ps1` downloads the official `ffmpeg-release-essentials.zip` archive from Gyan.dev over HTTPS (TLS 1.2/1.3), automatically verifies the upstream `.sha256` digest published at `ffmpeg-release-essentials.zip.sha256`, and extracts only `ffmpeg.exe` into `./ffmpeg/ffmpeg.exe`.
+QuickCap does not commit binary executables (`ffmpeg.exe`, `*.dll`, `*.exe`) to Git. When building locally or in CI, `scripts/download-ffmpeg.ps1` downloads the official Windows x64 FFmpeg essentials archive over HTTPS (TLS 1.2/1.3) — using Gyan.dev as primary source with automatic fallback to the official `GyanD/codexffmpeg` and `BtbN/FFmpeg-Builds` GitHub releases — verifies the upstream SHA-256 checksum, and extracts only `ffmpeg.exe` into `./ffmpeg/ffmpeg.exe`.
 
 You can inspect the hash of the extracted binary at any time:
 

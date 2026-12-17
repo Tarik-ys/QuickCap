@@ -36,7 +36,7 @@ public sealed class RecordingsGalleryForm : Form
 		_rootDirectory = rootDirectory;
 		_openInEditor = openInEditor;
 		SuspendLayout();
-		Text = "QuickCap — Son Kayıtlar Galerisi";
+		Text = LocalizationService.T("gallery.window_title");
 		ClientSize = new Size(800, 560);
 		MinimumSize = new Size(660, 420);
 		FormBorderStyle = FormBorderStyle.Sizable;
@@ -58,7 +58,7 @@ public sealed class RecordingsGalleryForm : Form
 		};
 		Label label = new Label
 		{
-			Text = "Son Kayıtlar",
+			Text = LocalizationService.T("gallery.heading"),
 			Location = new Point(18, 10),
 			AutoSize = true,
 			Font = DarkTheme.FontTitle,
@@ -66,33 +66,41 @@ public sealed class RecordingsGalleryForm : Form
 		};
 		_headerSummary = new Label
 		{
-			Text = "Taranıyor...",
+			Text = LocalizationService.T("gallery.scanning"),
 			Location = new Point(18, 34),
-			AutoSize = true,
+			Size = new Size(ClientSize.Width - 426, 18),
+			Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+			AutoEllipsis = true,
 			Font = DarkTheme.FontSmall,
 			ForeColor = DarkTheme.TextSecondary
 		};
 		_filterCombo = new ModernComboBox
 		{
-			Location = new Point(ClientSize.Width - 368, 13),
-			Width = 136,
+			Location = new Point(ClientSize.Width - 398, 13),
+			Width = 128,
 			Anchor = AnchorStyles.Top | AnchorStyles.Right
 		};
-		_filterCombo.Items.AddRange(new object[4] { "Tümü", "Videolar", "GIF", "Görseller" });
+		_filterCombo.Items.AddRange(new object[4]
+		{
+			LocalizationService.T("gallery.filter.all"),
+			LocalizationService.T("gallery.filter.videos"),
+			LocalizationService.T("gallery.filter.gif"),
+			LocalizationService.T("gallery.filter.images")
+		});
 		_filterCombo.SelectedIndex = 0;
 		_filterCombo.SelectedIndexChanged += async (object? _, EventArgs _) =>
 		{
 			await SafeLoadGalleryAsync();
 		};
-		ModernButton modernButton = ModernButton.CreateSecondary("Yenile", VectorIcon.Refresh, 96, 32);
-		modernButton.Location = new Point(ClientSize.Width - 224, 12);
+		ModernButton modernButton = ModernButton.CreateSecondary(LocalizationService.T("gallery.refresh"), VectorIcon.Refresh, 116, 32);
+		modernButton.Location = new Point(ClientSize.Width - 262, 12);
 		modernButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 		modernButton.Click += async (object? _, EventArgs _) =>
 		{
 			await SafeLoadGalleryAsync();
 		};
-		ModernButton modernButton2 = ModernButton.CreateAccent("Klasörü Aç", DarkTheme.AccentBlue, VectorIcon.Folder, 108, 32);
-		modernButton2.Location = new Point(ClientSize.Width - 120, 12);
+		ModernButton modernButton2 = ModernButton.CreateAccent(LocalizationService.T("gallery.open_folder"), DarkTheme.AccentBlue, VectorIcon.Folder, 124, 32);
+		modernButton2.Location = new Point(ClientSize.Width - 138, 12);
 		modernButton2.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 		modernButton2.Click += (object? _, EventArgs _) =>
 		{
@@ -106,7 +114,7 @@ public sealed class RecordingsGalleryForm : Form
 			}
 			catch (Exception ex)
 			{
-				ToastNotificationForm.ShowToast("Klasör Açılamadı", ex.Message, ToastKind.Error);
+				ToastNotificationForm.ShowToast(LocalizationService.T("notify.open_folder_error"), ex.Message, ToastKind.Error);
 			}
 		};
 		topBar.Controls.AddRange(new Control[5] { label, _headerSummary, _filterCombo, modernButton, modernButton2 });
@@ -163,10 +171,10 @@ public sealed class RecordingsGalleryForm : Form
 		}
 		catch (Exception ex)
 		{
-			AppLogger.Error("Galeri yüklenirken hata: " + ex.Message);
+			AppLogger.Error("Gallery load failed: " + ex.Message);
 			if (!IsDisposed)
 			{
-				_headerSummary.Text = "Kayıtlar taranırken hata oluştu.";
+				_headerSummary.Text = LocalizationService.T("gallery.scan_error");
 			}
 		}
 	}
@@ -175,10 +183,10 @@ public sealed class RecordingsGalleryForm : Form
 	{
 		return _filterCombo.SelectedIndex switch
 		{
-			1 => new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".mp4", ".mkv" },
+			1 => new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".mp4", ".mkv", ".webm" },
 			2 => new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".gif" },
 			3 => new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".png" },
-			_ => new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".mp4", ".mkv", ".gif", ".png" }
+			_ => new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".mp4", ".mkv", ".webm", ".gif", ".png" }
 		};
 	}
 
@@ -191,13 +199,13 @@ public sealed class RecordingsGalleryForm : Form
 		ClearItems();
 		if (!Directory.Exists(_rootDirectory))
 		{
-			_headerSummary.Text = "Henüz kayıt klasörü oluşmadı.";
+			_headerSummary.Text = $"{LocalizationService.T("gallery.no_folder")}  •  {LocalizationService.T("gallery.storage_badge", 0, 0.0)}";
 			return;
 		}
-		_headerSummary.Text = "Taranıyor...";
+		_headerSummary.Text = LocalizationService.T("gallery.scanning");
 		HashSet<string> exts = GetActiveExtensions();
 		string rootDir = _rootDirectory;
-		List<FileInfo> list = await Task.Run(() =>
+		var (list, stats) = await Task.Run(() =>
 		{
 			ct.ThrowIfCancellationRequested();
 			EnumerationOptions opts = new EnumerationOptions
@@ -205,18 +213,28 @@ public sealed class RecordingsGalleryForm : Form
 				IgnoreInaccessible = true,
 				RecurseSubdirectories = true
 			};
-			return (from f in Directory.EnumerateFiles(rootDir, "*.*", opts)
+			List<FileInfo> files = (from f in Directory.EnumerateFiles(rootDir, "*.*", opts)
 				where exts.Contains(Path.GetExtension(f))
 				select new FileInfo(f) into f
 				orderby f.LastWriteTime descending
 				select f).Take(25).ToList();
+			StorageStats computedStats = StorageMaintenanceService.ComputeStats(rootDir);
+			return (files, computedStats);
 		}, ct);
 		if (ct.IsCancellationRequested || IsDisposed)
 		{
 			return;
 		}
-		double value = (double)list.Sum((FileInfo f) => f.Length) / 1048576.0;
-		_headerSummary.Text = ((list.Count == 0) ? "Eşleşen kayıt bulunamadı." : $"Son {list.Count} kayıt gösteriliyor  •  Toplam {value:F1} MB");
+		string storageBadge = LocalizationService.T("gallery.storage_badge", stats.TotalFiles, stats.TotalMegabytes);
+		if (list.Count == 0)
+		{
+			_headerSummary.Text = $"{LocalizationService.T("gallery.empty")}  •  {storageBadge}";
+		}
+		else
+		{
+			double shownMb = (double)list.Sum((FileInfo f) => f.Length) / 1048576.0;
+			_headerSummary.Text = $"{LocalizationService.T("gallery.showing_count", list.Count, shownMb)}  •  {storageBadge}";
+		}
 		List<(string, PictureBox)> list2 = new List<(string, PictureBox)>();
 		int num = Math.Max(420, _listPanel.ClientSize.Width - _listPanel.Padding.Horizontal - 22);
 		foreach (FileInfo fi in list)
@@ -241,7 +259,7 @@ public sealed class RecordingsGalleryForm : Form
 			{
 				Text = text + fi.Name,
 				Location = new Point(136, 14),
-				Size = new Size(Math.Max(120, num - 390), 22),
+				Size = new Size(Math.Max(120, num - 412), 22),
 				Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
 				ForeColor = DarkTheme.TextPrimary,
 				Font = DarkTheme.FontBodyBold,
@@ -253,7 +271,7 @@ public sealed class RecordingsGalleryForm : Form
 			{
 				Text = $"{fi.LastWriteTime:dd.MM.yyyy HH:mm:ss}  •  {value2:F2} MB  •  {fi.Extension.TrimStart('.').ToUpperInvariant()}",
 				Location = new Point(136, 40),
-				Size = new Size(Math.Max(120, num - 390), 20),
+				Size = new Size(Math.Max(120, num - 412), 20),
 				Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
 				ForeColor = DarkTheme.TextSecondary,
 				Font = DarkTheme.FontSmall,
@@ -261,7 +279,7 @@ public sealed class RecordingsGalleryForm : Form
 				AutoEllipsis = true
 			};
 			string filePath = fi.FullName;
-			int num2 = num - 246;
+			int num2 = num - 264;
 			ModernButton modernButton = ModernButton.CreateAccent("", DarkTheme.AccentBlue, VectorIcon.Play, 38, 32);
 			modernButton.Location = new Point(num2, 27);
 			modernButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -276,10 +294,10 @@ public sealed class RecordingsGalleryForm : Form
 				}
 				catch (Exception ex)
 				{
-					ToastNotificationForm.ShowToast("Oynatılamadı", ex.Message, ToastKind.Error);
+					ToastNotificationForm.ShowToast(LocalizationService.T("gallery.open_failed"), ex.Message, ToastKind.Error);
 				}
 			};
-			ModernButton modernButton2 = ModernButton.CreateSecondary("Düzenle", VectorIcon.Scissors, 86, 32);
+			ModernButton modernButton2 = ModernButton.CreateSecondary(LocalizationService.T("gallery.edit"), VectorIcon.Scissors, 104, 32);
 			modernButton2.Location = new Point(num2 + 44, 27);
 			modernButton2.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 			modernButton2.Click += (object? _, EventArgs _) =>
@@ -287,27 +305,27 @@ public sealed class RecordingsGalleryForm : Form
 				_openInEditor(filePath);
 			};
 			ModernButton modernButton3 = ModernButton.CreateSecondary("", VectorIcon.FileCopy, 38, 32);
-			modernButton3.Location = new Point(num2 + 136, 27);
+			modernButton3.Location = new Point(num2 + 154, 27);
 			modernButton3.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 			modernButton3.Click += (object? _, EventArgs _) =>
 			{
 				try
 				{
 					Clipboard.SetFileDropList(new StringCollection { filePath });
-					ToastNotificationForm.ShowToast("Panoya Kopyalandı", fi.Name, ToastKind.Success, 2200, filePath);
+					ToastNotificationForm.ShowToast(LocalizationService.T("gallery.copied_title"), fi.Name, ToastKind.Success, 2200, filePath);
 				}
 				catch (Exception ex)
 				{
-					ToastNotificationForm.ShowToast("Kopyalanamadı", ex.Message, ToastKind.Error);
+					ToastNotificationForm.ShowToast(LocalizationService.T("gallery.copy_failed"), ex.Message, ToastKind.Error);
 				}
 			};
 			ModernButton modernButton4 = ModernButton.CreateSecondary("", VectorIcon.Trash, 38, 32);
-			modernButton4.Location = new Point(num2 + 180, 27);
+			modernButton4.Location = new Point(num2 + 198, 27);
 			modernButton4.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 			modernButton4.HoverColor = Color.FromArgb(120, 38, 44);
 			modernButton4.Click += async (object? _, EventArgs _) =>
 			{
-				if (MessageBox.Show(this, "\"" + fi.Name + "\" silinsin mi?", "QuickCap", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation) == DialogResult.Yes)
+				if (MessageBox.Show(this, LocalizationService.T("gallery.delete_confirm", fi.Name), "QuickCap", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation) == DialogResult.Yes)
 				{
 					try
 					{
@@ -316,7 +334,7 @@ public sealed class RecordingsGalleryForm : Form
 					}
 					catch (Exception ex)
 					{
-						MessageBox.Show(this, "Dosya silinemedi:\n" + ex.Message, "QuickCap", MessageBoxButtons.OK, MessageBoxIcon.Error);
+						MessageBox.Show(this, LocalizationService.T("gallery.delete_failed", ex.Message), "QuickCap", MessageBoxButtons.OK, MessageBoxIcon.Error);
 					}
 				}
 			};

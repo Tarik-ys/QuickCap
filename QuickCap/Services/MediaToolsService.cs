@@ -145,40 +145,73 @@ public sealed class MediaToolsService
 		return await RunWithProgressAsync(FormattableString.Invariant($"-y -hide_banner -loglevel error -ss {value} -i \"{inputPath}\" -t {value2} {EncoderDetector.BuildVideoEncoderArgs(encoder, QualityProfile.Balanced, fps)} -c:a aac -b:a 192k -movflags +faststart \"{outputPath}\""), totalDurationSeconds, progress, ct).ConfigureAwait(continueOnCapturedContext: false);
 	}
 
-	public async Task<bool> CompressAsync(string inputPath, string outputPath, CompressionPreset preset, string encoder, IProgress<double>? progress = null, CancellationToken ct = default(CancellationToken))
+	public static string BuildCompressArgs(string inputPath, string outputPath, CompressionPreset preset, string encoder, MediaInfo? mediaInfo = null, int sourceFps = 60)
 	{
-		var (mediaInfo, sourceFps) = await ProbeWithFpsAsync(inputPath, ct).ConfigureAwait(continueOnCapturedContext: false);
-		double num = Math.Max(1.0, mediaInfo?.DurationSeconds ?? 10.0);
-		string arguments;
+		double durationSeconds = Math.Max(1.0, mediaInfo?.DurationSeconds ?? 10.0);
 		switch (preset)
 		{
 		case CompressionPreset.Discord8MB:
+		case CompressionPreset.Discord10MB:
 		case CompressionPreset.Discord25MB:
 		{
-			double num2 = ((preset == CompressionPreset.Discord8MB) ? 7.5 : 23.8) * 8192.0 / num;
-			int num3 = ((mediaInfo is not null && mediaInfo.HasAudio) ? ((num2 < 500.0) ? 64 : 96) : 0);
-			int num4 = Math.Max(150, (int)Math.Floor(num2 - (double)num3));
-			int value3 = (int)((double)num4 * 1.15);
-			int value4 = num4 * 2;
-			string value5 = ((num4 < 900) ? "-vf \"scale=-2:'trunc(min(720,ih)/2)*2'\" " : string.Empty);
-			string value6 = ((num3 > 0) ? FormattableString.Invariant($"-c:a aac -b:a {num3}k") : "-an");
-			arguments = FormattableString.Invariant($"-y -hide_banner -loglevel error -i \"{inputPath}\" {value5}-c:v libx264 -preset medium -b:v {num4}k -maxrate {value3}k -bufsize {value4}k -pix_fmt yuv420p {value6} -movflags +faststart \"{outputPath}\"");
-			break;
+			double targetMb = preset switch
+			{
+				CompressionPreset.Discord8MB => 7.5,
+				CompressionPreset.Discord10MB => 9.5,
+				_ => 23.8,
+			};
+			double targetTotalKbps = targetMb * 8192.0 / durationSeconds;
+			int audioKbps = ((mediaInfo is not null && mediaInfo.HasAudio) ? ((targetTotalKbps < 500.0) ? 64 : 96) : 0);
+			int videoKbps = Math.Max(150, (int)Math.Floor(targetTotalKbps - (double)audioKbps));
+			int maxrateKbps = (int)((double)videoKbps * 1.15);
+			int bufsizeKbps = videoKbps * 2;
+			string scaleFilter = ((videoKbps < 900) ? "-vf \"scale=-2:'trunc(min(720,ih)/2)*2'\" " : string.Empty);
+			string audioArgs = ((audioKbps > 0) ? FormattableString.Invariant($"-c:a aac -b:a {audioKbps}k") : "-an");
+			return FormattableString.Invariant($"-y -hide_banner -loglevel error -i \"{inputPath}\" {scaleFilter}-c:v libx264 -preset medium -b:v {videoKbps}k -maxrate {maxrateKbps}k -bufsize {bufsizeKbps}k -pix_fmt yuv420p {audioArgs} -movflags +faststart \"{outputPath}\"");
 		}
 		case CompressionPreset.WebWhatsApp720p:
 		{
-			string value2 = ((mediaInfo is not null && mediaInfo.HasAudio) ? "-c:a aac -b:a 128k" : "-an");
-			arguments = $"-y -hide_banner -loglevel error -i \"{inputPath}\" -vf \"scale=-2:'trunc(min(720,ih)/2)*2'\" -c:v libx264 -preset fast -crf 26 -pix_fmt yuv420p {value2} -movflags +faststart \"{outputPath}\"";
-			break;
+			string audioArgs = ((mediaInfo is not null && mediaInfo.HasAudio) ? "-c:a aac -b:a 128k" : "-an");
+			return $"-y -hide_banner -loglevel error -i \"{inputPath}\" -vf \"scale=-2:'trunc(min(720,ih)/2)*2'\" -c:v libx264 -preset fast -crf 26 -pix_fmt yuv420p {audioArgs} -movflags +faststart \"{outputPath}\"";
 		}
 		default:
 		{
-			string value = ((mediaInfo is not null && mediaInfo.HasAudio) ? "-c:a aac -b:a 128k" : "-an");
-			arguments = FormattableString.Invariant($"-y -hide_banner -loglevel error -i \"{inputPath}\" {EncoderDetector.BuildVideoEncoderArgs(encoder, QualityProfile.Compact, sourceFps)} {value} -movflags +faststart \"{outputPath}\"");
-			break;
+			string audioArgs = ((mediaInfo is not null && mediaInfo.HasAudio) ? "-c:a aac -b:a 128k" : "-an");
+			return FormattableString.Invariant($"-y -hide_banner -loglevel error -i \"{inputPath}\" {EncoderDetector.BuildVideoEncoderArgs(encoder, QualityProfile.Compact, sourceFps)} {audioArgs} -movflags +faststart \"{outputPath}\"");
 		}
 		}
-		return await RunWithProgressAsync(arguments, num, progress, ct).ConfigureAwait(continueOnCapturedContext: false);
+	}
+
+	public async Task<bool> CompressAsync(string inputPath, string outputPath, CompressionPreset preset, string encoder, IProgress<double>? progress = null, CancellationToken ct = default(CancellationToken))
+	{
+		var (mediaInfo, sourceFps) = await ProbeWithFpsAsync(inputPath, ct).ConfigureAwait(continueOnCapturedContext: false);
+		double durationSeconds = Math.Max(1.0, mediaInfo?.DurationSeconds ?? 10.0);
+		string arguments = BuildCompressArgs(inputPath, outputPath, preset, encoder, mediaInfo, sourceFps);
+		return await RunWithProgressAsync(arguments, durationSeconds, progress, ct).ConfigureAwait(continueOnCapturedContext: false);
+	}
+
+	public static string BuildExtractAudioArgs(string inputPath, string outputPath, int bitrateKbps = 192)
+	{
+		int clampedBitrate = Math.Clamp(bitrateKbps, 64, 320);
+		string ext = Path.GetExtension(outputPath).ToLowerInvariant();
+		string audioCodec = ext is ".aac" or ".m4a" or ".mp4" ? "aac" : "libmp3lame";
+		return FormattableString.Invariant($"-y -hide_banner -loglevel error -i \"{inputPath}\" -vn -c:a {audioCodec} -b:a {clampedBitrate}k \"{outputPath}\"");
+	}
+
+	public async Task<bool> ExtractAudioAsync(string inputPath, string outputPath, int bitrateKbps = 192, IProgress<double>? progress = null, CancellationToken ct = default(CancellationToken))
+	{
+		if (string.IsNullOrWhiteSpace(inputPath) || !File.Exists(inputPath) || string.IsNullOrWhiteSpace(outputPath))
+		{
+			return false;
+		}
+		MediaInfo? mediaInfo = await ProbeAsync(inputPath, ct).ConfigureAwait(continueOnCapturedContext: false);
+		if (mediaInfo != null && !mediaInfo.HasAudio)
+		{
+			return false;
+		}
+		double totalDurationSeconds = Math.Max(0.5, mediaInfo?.DurationSeconds ?? 5.0);
+		string arguments = BuildExtractAudioArgs(inputPath, outputPath, bitrateKbps);
+		return await RunWithProgressAsync(arguments, totalDurationSeconds, progress, ct).ConfigureAwait(continueOnCapturedContext: false);
 	}
 
 	public async Task<bool> ConvertToGifAsync(string inputPath, string outputPath, int fps = 15, int maxWidth = 800, double? startSeconds = null, double? endSeconds = null, IProgress<double>? progress = null, CancellationToken ct = default(CancellationToken))

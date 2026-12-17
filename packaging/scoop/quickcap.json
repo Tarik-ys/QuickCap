@@ -1,0 +1,40 @@
+{
+    "$schema": "https://raw.githubusercontent.com/ScoopInstaller/Scoop/master/schema.json",
+    "version": "2.2.0",
+    "description": "Ultra-lightweight, GPU-accelerated Windows screen recorder, Instant Replay buffer, and live annotation tool.",
+    "homepage": "https://tarik-ys.github.io/QuickCap/",
+    "license": "MIT",
+    "notes": [
+        "QuickCap runs in portable mode via portable.flag and stores settings, encoder cache, and logs inside the persisted 'data' directory."
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/Tarik-ys/QuickCap/releases/download/v2.2.0/QuickCap-2.2.0-win-x64-portable.zip"
+        }
+    },
+    "pre_install": [
+        "if (!(Test-Path \"$dir\\portable.flag\")) { Set-Content -Path \"$dir\\portable.flag\" -Value 'QuickCap portable mode marker' -Encoding UTF8 }"
+    ],
+    "bin": "QuickCap.exe",
+    "shortcuts": [
+        [
+            "QuickCap.exe",
+            "QuickCap"
+        ]
+    ],
+    "persist": "data",
+    "checkver": {
+        "github": "https://github.com/Tarik-ys/QuickCap"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/Tarik-ys/QuickCap/releases/download/v$version/QuickCap-$version-win-x64-portable.zip",
+                "hash": {
+                    "url": "$baseurl/SHA256SUMS.txt",
+                    "regex": "$sha256\\s+$basename"
+                }
+            }
+        }
+    }
+}

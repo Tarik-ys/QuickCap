@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-labelledby="quickcapBannerTitle quickcapBannerDesc">
-  <title id="quickcapBannerTitle">QuickCap — Ultra-Lightweight, GPU-Accelerated Windows Screen Recorder</title>
-  <desc id="quickcapBannerDesc">Open-source QuickCap banner featuring ~25 MB idle RAM, NVENC, AMF, QSV, and CPU encoders, Instant Replay, Zero Telemetry, and MIT Open Source license.</desc>
+  <title id="quickcapBannerTitle">QuickCap v2.2 — Ultra-Lightweight, GPU-Accelerated Windows Screen Recorder</title>
+  <desc id="quickcapBannerDesc">Open-source QuickCap v2.2 banner featuring ~25 MB idle RAM, NVENC, AMF, QSV, and CPU encoders, EN/TR/DE localization, Audio Extract, Instant Replay, Zero Telemetry, and MIT Open Source license.</desc>
   <defs>
     <linearGradient id="bgObsidian" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#0b1120"/>
@@ -122,9 +122,13 @@
 
   <!-- Right Typography & Feature Badges -->
   <g>
-    <!-- Eyebrow Metadata -->
+    <!-- Eyebrow Metadata & Version Pill -->
     <circle cx="318" cy="79" r="4.5" fill="#22d3ee" filter="url(#softGlow)"/>
-    <text x="332" y="83" fill="#38bdf8" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12.5" font-weight="700" letter-spacing="1.4">WINDOWS 10 / 11  ·  .NET 8 WINFORMS  ·  OPEN SOURCE</text>
+    <text x="332" y="83" fill="#38bdf8" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700" letter-spacing="1.2">WINDOWS 10 / 11  ·  .NET 8 WINFORMS  ·  NVENC · AMF · QSV</text>
+
+    <rect x="1048" y="64" width="88" height="28" rx="14" fill="#0d1e33" stroke="url(#brandAccent)" stroke-width="1.4"/>
+    <circle cx="1067" cy="78" r="3.5" fill="#22d3ee"/>
+    <text x="1100" y="82.5" text-anchor="middle" fill="#f8fafc" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12.5" font-weight="700">v2.2</text>
 
     <!-- Main Wordmark -->
     <text x="312" y="148" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="62" font-weight="800" letter-spacing="-1.5">Quick<tspan fill="url(#brandAccent)">Cap</tspan></text>
@@ -133,27 +137,31 @@
     <text x="312" y="190" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="500" letter-spacing="-0.2">Ultra-Lightweight, GPU-Accelerated Windows Screen Recorder</text>
 
     <!-- Pill Badges Row -->
-    <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="600">
+    <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">
       <!-- Pill 1: ~25 MB Idle RAM -->
-      <rect x="312" y="220" width="158" height="34" rx="17" fill="#0f2429" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.2"/>
-      <circle cx="330" cy="237" r="4" fill="#10b981"/>
-      <text x="398" y="241.5" text-anchor="middle" fill="#a7f3d0">~25 MB Idle RAM</text>
+      <rect x="312" y="220" width="150" height="34" rx="17" fill="#0f2429" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.2"/>
+      <circle cx="328" cy="237" r="4" fill="#10b981"/>
+      <text x="394" y="241.5" text-anchor="middle" fill="#a7f3d0">~25 MB Idle RAM</text>
 
-      <!-- Pill 2: NVENC · AMF · QSV · CPU -->
-      <rect x="482" y="220" width="198" height="34" rx="17" fill="#0d1e33" stroke="#22d3ee" stroke-opacity="0.5" stroke-width="1.2"/>
-      <text x="581" y="241.5" text-anchor="middle" fill="#bae6fd">NVENC · AMF · QSV · CPU</text>
+      <!-- Pill 2: EN · TR · DE -->
+      <rect x="472" y="220" width="112" height="34" rx="17" fill="#0d1e33" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="1.2"/>
+      <text x="528" y="241.5" text-anchor="middle" fill="#bae6fd">EN · TR · DE</text>
 
-      <!-- Pill 3: Instant Replay -->
-      <rect x="692" y="220" width="134" height="34" rx="17" fill="#111c33" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2"/>
-      <text x="759" y="241.5" text-anchor="middle" fill="#e0f2fe">Instant Replay</text>
+      <!-- Pill 3: Audio Extract -->
+      <rect x="594" y="220" width="122" height="34" rx="17" fill="#111c33" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1.2"/>
+      <text x="655" y="241.5" text-anchor="middle" fill="#e0f2fe">Audio Extract</text>
 
-      <!-- Pill 4: Zero Telemetry -->
-      <rect x="838" y="220" width="136" height="34" rx="17" fill="#0f2429" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.2"/>
-      <text x="906" y="241.5" text-anchor="middle" fill="#d1fae5">Zero Telemetry</text>
+      <!-- Pill 4: Instant Replay -->
+      <rect x="726" y="220" width="124" height="34" rx="17" fill="#0d1e33" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2"/>
+      <text x="788" y="241.5" text-anchor="middle" fill="#bae6fd">Instant Replay</text>
 
-      <!-- Pill 5: MIT Open Source -->
-      <rect x="986" y="220" width="146" height="34" rx="17" fill="#131c31" stroke="#64748b" stroke-opacity="0.55" stroke-width="1.2"/>
-      <text x="1059" y="241.5" text-anchor="middle" fill="#e2e8f0">MIT Open Source</text>
+      <!-- Pill 5: Zero Telemetry -->
+      <rect x="860" y="220" width="128" height="34" rx="17" fill="#0f2429" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.2"/>
+      <text x="924" y="241.5" text-anchor="middle" fill="#d1fae5">Zero Telemetry</text>
+
+      <!-- Pill 6: MIT Open Source -->
+      <rect x="998" y="220" width="138" height="34" rx="17" fill="#131c31" stroke="#64748b" stroke-opacity="0.55" stroke-width="1.2"/>
+      <text x="1067" y="241.5" text-anchor="middle" fill="#e2e8f0">MIT Open Source</text>
     </g>
   </g>
 </svg>

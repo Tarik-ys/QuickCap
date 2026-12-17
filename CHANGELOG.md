@@ -5,6 +5,22 @@ All notable changes to **QuickCap** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-17
+
+### Added
+- **3-Language Global i18n (`EN` / `TR` / `DE`) & 100% Localized UI**: Added full German (`de` — Deutsch) localization alongside English (`en`) and Turkish (`tr`) in `LocalizationService`, including automatic German OS culture detection (`de*` → `de`) and full `LocalizationService.T(...)` coverage across every WinForms dialog and overlay (`PostCaptureForm`, `RecordingsGalleryForm`, `RecordingHudForm`, `WindowPickerForm`, `AnnotationOverlayForm`, `SettingsForm`, and system tray menus).
+- **Configurable Filename Templates (`FilenameTemplateService`)**: Added customizable capture naming templates (`QuickCap_{date}_{time}_{mode}` default) supporting `{date}`, `{time}`, `{datetime}`, `{mode}`, `{app}`, `{fps}`, and `{encoder}` tokens, strict segment sanitization (`SanitizeSegment`) blocking path traversal and Windows reserved names (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`), and collision-safe path generation (`BuildUniquePath`).
+- **Storage Quota & Auto-Pruning (`StorageMaintenanceService`)**: Added live media directory statistics (`ComputeStats` across `.mp4`, `.mkv`, `.webm`, `.gif`, and `.png`) displayed inside `RecordingsGalleryForm`, plus optional `MaxStorageMb` quota enforcement and `AutoCleanupOldRecordings` oldest-first pruning (`PruneOldRecordings`) while excluding active or newly saved captures.
+- **Opt-In Zero-Telemetry Update Checker (`UpdateCheckService`)**: Added a user-initiated **Check for Updates...** system tray action that issues an explicit, on-demand HTTPS `GET` request to the public GitHub Releases API (`https://api.github.com/repos/Tarik-ys/QuickCap/releases/latest`) only when clicked, with zero background polling, tracking headers, or analytics.
+- **Discord 10 MB Compression Preset & Extract Audio (MP3)**: Added `CompressionPreset.Discord10MB` (~9.5 MB payload target) and one-click **Extract Audio (MP3)** (`MediaToolsService.BuildExtractAudioArgs` / `ExtractAudioAsync` supporting `libmp3lame` MP3 and AAC) directly in `PostCaptureForm`.
+- **Scoop & WinGet Package Manifests**: Added `packaging/scoop/quickcap.json` (portable manifest with `persist: "data"`, `checkver`, and `autoupdate`) and `packaging/winget/Tarik-ys.QuickCap.yaml` (`ManifestVersion: 1.6.0` portable ZIP singleton manifest registering the `quickcap` command alias).
+- **Interactive GitHub Pages Power Tools (`docs/index.html` & `assets/quickcap-banner.svg`)**: Upgraded the website with a 3-language live switcher (`EN` / `TR` / `DE`), an interactive **Filename Template Builder**, a **Bitrate & Storage Estimator** with Discord fit indicator, Scoop/WinGet install tabs, and a refreshed `v2.2` SVG banner.
+- **Power Tools & i18n Parity xUnit Coverage**: Added `QuickCap.Tests/PowerToolsTests.cs` and strict 3-language key and format-argument (`{0}`, `{1}`) parity assertions across `en`, `tr`, and `de` in `QuickCap.Tests/LocalizationAndCliTests.cs`.
+
+### Changed
+- Updated `AppSettings` and `SettingsForm` with `FilenameTemplate`, `MaxStorageMb` (clamped `100`–`1,048,576` MB when positive, `0` = unlimited), `AutoCleanupOldRecordings`, and German (`Deutsch`) language selection.
+- Updated `CliArguments` (`--lang <en|tr|de|auto>`), `BuildDiagnosticsReport` (exposing `filenameTemplate`, `maxStorageMb`, and `autoCleanupOldRecordings`), `QuickCap.csproj`, and `Properties/AssemblyInfo.cs` to `2.2.0`.
+
 ## [2.1.0] - 2026-12-17
 
 ### Added

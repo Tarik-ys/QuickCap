@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuickCap — Ultra-Lightweight GPU-Accelerated Windows Screen Recorder</title>
-  <meta name="description" content="QuickCap is a zero-telemetry, MIT-licensed Windows screen recorder built on .NET 8 and WinForms with ~25 MB idle RAM, NVENC/AMF/QSV hardware acceleration, Instant Replay, live annotation, and keystroke overlay." />
+  <title>QuickCap v2.2.0 — Ultra-Lightweight GPU-Accelerated Windows Screen Recorder</title>
+  <meta name="description" content="QuickCap v2.2.0 is a zero-telemetry, MIT-licensed Windows screen recorder built on .NET 8 and WinForms with ~25 MB idle RAM, NVENC/AMF/QSV hardware acceleration, Instant Replay, filename templates, storage guard, MP3 audio extraction, and EN/TR/DE localization." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="QuickCap — Ultra-Lightweight Windows Screen Recorder" />
-  <meta property="og:description" content="~25 MB idle RAM, NVENC/AMF/QSV hardware encoding, 10s–5m Instant Replay buffer, live annotation, and zero telemetry." />
+  <meta property="og:title" content="QuickCap v2.2.0 — Ultra-Lightweight Windows Screen Recorder" />
+  <meta property="og:description" content="~25 MB idle RAM, NVENC/AMF/QSV hardware encoding, 10s–5m Instant Replay buffer, filename templates, EN/TR/DE i18n, and zero telemetry." />
   <meta property="og:url" content="https://tarik-ys.github.io/QuickCap/" />
   <meta name="theme-color" content="#090d16" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Cpath d='M14 22V14h8M42 14h8v8M14 42v8h8M42 50h8v-8' fill='none' stroke='%2322d3ee' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%2310b981'/%3E%3C/svg%3E" />
@@ -73,7 +73,7 @@
       text-decoration: none;
     }
 
-    button, input {
+    button, input, select {
       font-family: inherit;
     }
 
@@ -197,29 +197,40 @@
     .lang-toggle {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 4px;
+      gap: 3px;
+      padding: 3px;
       border-radius: 999px;
       background: var(--bg-elevated);
       border: 1px solid var(--border);
-      color: var(--text-secondary);
-      cursor: pointer;
-      font-size: 0.8rem;
-      font-weight: 700;
-      font-family: var(--font-mono);
       transition: border-color 0.16s ease;
     }
 
     .lang-toggle:hover,
-    .lang-toggle:focus-visible {
+    .lang-toggle:focus-within {
       border-color: var(--border-strong);
-      outline: none;
     }
 
     .lang-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
       padding: 4px 9px;
       border-radius: 999px;
+      line-height: 1.25;
       transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .lang-pill:hover {
+      color: var(--text-primary);
+    }
+
+    .lang-pill:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 1px;
     }
 
     .lang-pill.is-active {
@@ -1456,6 +1467,440 @@
       color: var(--text-muted);
     }
 
+    /* Power Tools Lab (Template Builder & Storage Estimator) */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .tool-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .tool-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tool-card-title-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 220px;
+    }
+
+    .tool-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.24);
+      flex-shrink: 0;
+    }
+
+    .tool-icon.is-emerald {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: rgba(16, 185, 129, 0.28);
+    }
+
+    .tool-card h3 {
+      margin: 0 0 3px;
+      font-size: 1.14rem;
+      font-weight: 750;
+      letter-spacing: -0.015em;
+    }
+
+    .tool-subtitle {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .tool-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      color: var(--sky);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .field-block {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .tpl-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+      min-width: 0;
+    }
+
+    .tool-input,
+    .tool-select {
+      width: 100%;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-code);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .tool-input:focus,
+    .tool-select:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14);
+    }
+
+    .tpl-reset-btn {
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .tpl-reset-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-interactive);
+      color: var(--text-primary);
+    }
+
+    .token-chips,
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .token-chip {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: rgba(56, 189, 248, 0.08);
+      color: #bae6fd;
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .token-chip:hover {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: var(--cyan);
+      transform: translateY(-1px);
+    }
+
+    .preset-chip {
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-code);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .preset-chip.is-warn {
+      border-color: rgba(245, 158, 11, 0.36);
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .preset-chip.is-active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: var(--cyan-soft);
+    }
+
+    .tpl-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .tpl-checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tpl-checkbox-row input {
+      accent-color: var(--cyan);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .tpl-preview-box {
+      margin-top: auto;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .tpl-preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tpl-preview-path {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      line-height: 1.5;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.06);
+      border: 1px solid rgba(16, 185, 129, 0.22);
+      border-radius: 8px;
+      padding: 10px 12px;
+      word-break: break-all;
+      overflow-wrap: anywhere;
+    }
+
+    .sanitizer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 650;
+      line-height: 1.4;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .sanitizer-pill.is-clean {
+      background: var(--emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      color: #a7f3d0;
+    }
+
+    .sanitizer-pill.is-guarded {
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      color: #fde68a;
+    }
+
+    .seg-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .seg-btn {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-code);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 650;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(16, 185, 129, 0.12));
+      border-color: rgba(34, 211, 238, 0.55);
+      color: var(--text-primary);
+    }
+
+    .est-slider-wrap {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: grid;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .est-slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .est-duration-val {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 750;
+      color: var(--cyan);
+    }
+
+    .est-range {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      height: 6px;
+      margin: 2px 0;
+    }
+
+    .est-readout-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .est-stat {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      min-width: 0;
+    }
+
+    .est-stat-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .est-stat-val {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .est-stat-sub {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .discord-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 750;
+      margin-top: 2px;
+      max-width: 100%;
+      line-height: 1.3;
+    }
+
+    .discord-badge.is-fit-10 {
+      background: var(--emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+    }
+
+    .discord-badge.is-fit-25 {
+      background: var(--cyan-soft);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: #bae6fd;
+    }
+
+    .discord-badge.is-compress {
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+
+    .dl-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
     .sr-only {
       position: absolute;
       width: 1px;
@@ -1470,7 +1915,8 @@
 
     /* Responsive Breakpoints */
     @media (max-width: 1024px) {
-      .hero-grid {
+      .hero-grid,
+      .tools-grid {
         grid-template-columns: 1fr;
       }
 
@@ -1487,7 +1933,7 @@
       }
     }
 
-    @media (max-width: 880px) {
+    @media (max-width: 980px) {
       .nav-links,
       .btn-nav-gh {
         display: none;
@@ -1532,8 +1978,19 @@
       .encoders-grid,
       .hotkey-grid,
       .mode-specs,
-      .modes-tablist {
+      .modes-tablist,
+      .tpl-controls-grid,
+      .est-readout-grid {
         grid-template-columns: 1fr;
+      }
+
+      .tool-card {
+        padding: 18px;
+      }
+
+      .lang-pill {
+        padding: 4px 7px;
+        font-size: 0.74rem;
       }
 
       .hero-metrics {
@@ -1574,22 +2031,24 @@
           <circle cx="32" cy="32" r="9" fill="#10b981" />
         </svg>
         <span>QuickCap</span>
-        <span class="brand-tag">v2.1</span>
+        <span class="brand-tag">v2.2</span>
       </a>
 
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#features" data-i18n="nav.features">Features</a>
         <a href="#modes" data-i18n="nav.modes">Modes</a>
+        <a href="#power-tools" data-i18n="nav.powerTools">Power Tools</a>
         <a href="#performance" data-i18n="nav.performance">Performance</a>
         <a href="#shortcuts" data-i18n="nav.shortcuts">Shortcuts</a>
         <a href="#download" data-i18n="nav.download">Download</a>
       </nav>
 
       <div class="nav-actions">
-        <button type="button" class="lang-toggle" id="langToggle" aria-label="Switch language between English and Turkish" aria-pressed="false">
-          <span class="lang-pill is-active" id="langPillEn">EN</span>
-          <span class="lang-pill" id="langPillTr">TR</span>
-        </button>
+        <div class="lang-toggle" id="langToggle" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-pill is-active" id="langPillEn" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-pill" id="langPillTr" data-lang="tr" aria-pressed="false">TR</button>
+          <button type="button" class="lang-pill" id="langPillDe" data-lang="de" aria-pressed="false">DE</button>
+        </div>
 
         <a href="https://github.com/Tarik-ys/QuickCap" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-nav-gh">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -1612,6 +2071,7 @@
       <div class="mobile-drawer-links">
         <a href="#features" data-i18n="nav.features">Features</a>
         <a href="#modes" data-i18n="nav.modes">Modes</a>
+        <a href="#power-tools" data-i18n="nav.powerTools">Power Tools</a>
         <a href="#performance" data-i18n="nav.performance">Performance</a>
         <a href="#shortcuts" data-i18n="nav.shortcuts">Shortcuts</a>
         <a href="#download" data-i18n="nav.download">Download</a>
@@ -1625,19 +2085,19 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <p class="hero-eyebrow" data-i18n="hero.eyebrow">WINDOWS 10 / 11 · .NET 8 WINFORMS · MIT OPEN SOURCE</p>
+          <p class="hero-eyebrow" data-i18n="hero.eyebrow">WINDOWS 10 / 11 · .NET 8 WINFORMS · MIT OPEN SOURCE · v2.2.0</p>
           <h1 class="hero-title" data-i18n="hero.title">Screen capture built for speed, not bloat.</h1>
           <p class="hero-subtitle" data-i18n="hero.subtitle">
-            QuickCap is a featherweight Windows screen recorder running at ~25 MB idle RAM with hardware-accelerated NVENC, AMF, and QSV pipelines, a 10s–5m Instant Replay ring buffer, live annotation, and zero telemetry.
+            QuickCap is a featherweight Windows screen recorder running at ~25 MB idle RAM with hardware-accelerated NVENC, AMF, and QSV pipelines, a 10s–5m Instant Replay ring buffer, filename templates, MP3 audio extraction, and zero telemetry.
           </p>
           <div class="hero-ctas">
-            <a href="https://github.com/Tarik-ys/QuickCap/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            <a href="https://github.com/Tarik-ys/QuickCap/releases/tag/v2.2.0" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="7 10 12 15 17 10" />
                 <line x1="12" y1="15" x2="12" y2="3" />
               </svg>
-              <span data-i18n="hero.ctaPortable">Download Portable</span>
+              <span data-i18n="hero.ctaPortable">Download Portable (v2.2.0)</span>
             </a>
             <a href="#download" class="btn btn-secondary" id="heroBuildBtn">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1753,8 +2213,8 @@
           <!-- Overlay Pills & Replay Action -->
           <div class="hud-tray-footer">
             <div class="hud-overlay-pills">
-              <span class="sim-chip" id="hudDrawChip" data-i18n="hud.chipDraw">Draw: Off</span>
-              <span class="sim-chip" id="hudKeysChip" data-i18n="hud.chipKeys">Keys: Off</span>
+              <span class="sim-chip" id="hudDrawChip" data-i18n="hud.drawOff">Draw: Off</span>
+              <span class="sim-chip" id="hudKeysChip" data-i18n="hud.keysOff">Keys: Off</span>
             </div>
             <button type="button" class="sim-replay-btn" id="hudReplayBtn" data-i18n="hud.saveReplay">Save Replay (Ctrl+Shift+B)</button>
           </div>
@@ -1821,7 +2281,7 @@
               </svg>
             </div>
             <h3 data-i18n="feat4.title">Post-Capture Studio &amp; Gallery</h3>
-            <p data-i18n="feat4.desc">Lossless stream-copy trimming, bitrate compression presets, high-palette GIF export, and an instant built-in recordings browser.</p>
+            <p data-i18n="feat4.desc">Lossless stream-copy trimming, Discord 8/10/25 MB compression presets, MP3 audio extraction, high-palette GIF export, and storage usage gallery.</p>
           </article>
 
           <article class="feature-card">
@@ -1842,8 +2302,8 @@
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
             </div>
-            <h3 data-i18n="feat6.title">Portable &amp; Zero Telemetry</h3>
-            <p data-i18n="feat6.desc">Run anywhere with portable.flag or --portable storing config in ./data. No accounts, no analytics, and bilingual EN/TR UI.</p>
+            <h3 data-i18n="feat6.title">Portable, EN/TR/DE &amp; Zero Telemetry</h3>
+            <p data-i18n="feat6.desc">Run anywhere with portable.flag or --portable storing config in ./data. Opt-in GitHub update check only, zero analytics, and EN/TR/DE UI.</p>
           </article>
         </div>
       </div>
@@ -1877,6 +2337,224 @@
 
             <div class="mode-specs" id="modeSpecs"></div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- v2.2 Power Tools Lab: Filename Template Builder & Bitrate/Storage Estimator -->
+    <section class="section" id="power-tools">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow" data-i18n="tools.eyebrow">v2.2 POWER TOOLS LAB</p>
+          <h2 class="section-title" data-i18n="tools.title">Filename Template Builder &amp; Storage Estimator</h2>
+          <p class="section-desc" data-i18n="tools.desc">
+            Test QuickCap's Windows-safe FilenameTemplateService sanitization rules and estimate file sizes, 3-minute Instant Replay rings, and Discord upload fit before capturing.
+          </p>
+        </div>
+
+        <div class="tools-grid">
+          <!-- Interactive Filename Template Builder -->
+          <article class="tool-card" aria-labelledby="tplCardHeading">
+            <div class="tool-card-head">
+              <div class="tool-card-title-wrap">
+                <div class="tool-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="9" y1="15" x2="15" y2="15" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 id="tplCardHeading" data-i18n="tpl.title">Interactive Filename Template Builder</h3>
+                  <p class="tool-subtitle" data-i18n="tpl.subtitle">Compose dynamic output names with automatic illegal-character and Windows reserved-name protection.</p>
+                </div>
+              </div>
+              <span class="tool-tag">FilenameTemplateService</span>
+            </div>
+
+            <div class="field-block">
+              <label for="tplInput" class="field-label">
+                <span data-i18n="tpl.patternLabel">Template Pattern</span>
+                <span data-i18n="tpl.defaultHint">Default: QuickCap_{date}_{time}_{mode}</span>
+              </label>
+              <div class="tpl-input-row">
+                <input type="text" id="tplInput" class="tool-input" value="QuickCap_{date}_{time}_{mode}" spellcheck="false" autocomplete="off" />
+                <button type="button" class="tpl-reset-btn" id="tplResetBtn" data-i18n="tpl.resetBtn">Reset</button>
+              </div>
+            </div>
+
+            <div class="field-block">
+              <span class="field-label" data-i18n="tpl.tokensLabel">Click to Insert Token</span>
+              <div class="token-chips" id="tplTokenChips" role="group" aria-label="Template tokens">
+                <button type="button" class="token-chip" data-token="{date}">{date}</button>
+                <button type="button" class="token-chip" data-token="{time}">{time}</button>
+                <button type="button" class="token-chip" data-token="{datetime}">{datetime}</button>
+                <button type="button" class="token-chip" data-token="{mode}">{mode}</button>
+                <button type="button" class="token-chip" data-token="{app}">{app}</button>
+                <button type="button" class="token-chip" data-token="{fps}">{fps}</button>
+                <button type="button" class="token-chip" data-token="{encoder}">{encoder}</button>
+              </div>
+            </div>
+
+            <div class="tpl-controls-grid">
+              <div class="field-block">
+                <label for="tplModeSelect" class="field-label" data-i18n="tpl.modeLabel">Capture Mode ({mode})</label>
+                <select id="tplModeSelect" class="tool-select">
+                  <option value="replay">replay (MP4)</option>
+                  <option value="fullscreen">fullscreen (MP4)</option>
+                  <option value="region">region (MP4)</option>
+                  <option value="window">window (MP4)</option>
+                  <option value="gif">gif (GIF)</option>
+                  <option value="screenshot">screenshot (PNG)</option>
+                </select>
+              </div>
+
+              <div class="field-block">
+                <label for="tplAppInput" class="field-label" data-i18n="tpl.appLabel">Active App ({app})</label>
+                <input type="text" id="tplAppInput" class="tool-input" value="vscode" maxlength="48" spellcheck="false" autocomplete="off" />
+              </div>
+
+              <div class="field-block">
+                <label for="tplFpsSelect" class="field-label" data-i18n="tpl.fpsLabel">Frame Rate ({fps})</label>
+                <select id="tplFpsSelect" class="tool-select">
+                  <option value="30">30 FPS</option>
+                  <option value="60" selected>60 FPS</option>
+                  <option value="120">120 FPS</option>
+                  <option value="240">240 FPS</option>
+                </select>
+              </div>
+
+              <div class="field-block">
+                <label for="tplEncoderSelect" class="field-label" data-i18n="tpl.encoderLabel">Encoder ({encoder})</label>
+                <select id="tplEncoderSelect" class="tool-select">
+                  <option value="nvenc" selected>nvenc</option>
+                  <option value="amf">amf</option>
+                  <option value="qsv">qsv</option>
+                  <option value="x264">x264</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-block">
+              <span class="field-label" data-i18n="tpl.presetsLabel">App Presets &amp; Sanitizer Guard Tests</span>
+              <div class="preset-chips" id="tplAppPresets">
+                <button type="button" class="preset-chip is-active" data-app-preset="vscode">vscode</button>
+                <button type="button" class="preset-chip" data-app-preset="Obsidian">Obsidian</button>
+                <button type="button" class="preset-chip is-warn" data-app-preset="CON" data-insert-app="true">CON (Reserved)</button>
+                <button type="button" class="preset-chip is-warn" data-app-preset="../NUL:bad*?" data-insert-app="true">../NUL:bad*? (Guard)</button>
+                <button type="button" class="preset-chip is-warn" data-app-preset="LPT1.clip" data-insert-app="true">LPT1.clip (Reserved)</button>
+              </div>
+            </div>
+
+            <label class="tpl-checkbox-row">
+              <input type="checkbox" id="tplSubfolderCheck" />
+              <span data-i18n="tpl.subfolderLabel">Organize into per-app subfolder (OrganizeByActiveApp)</span>
+            </label>
+
+            <div class="tpl-preview-box">
+              <div class="tpl-preview-head">
+                <span class="field-label" style="margin:0;" data-i18n="tpl.outputLabel">Live Sanitized Output Path</span>
+                <button type="button" class="copy-btn" data-copy-target="tplPreviewPath">
+                  <span data-i18n="dl.copy">Copy</span>
+                </button>
+              </div>
+              <code class="tpl-preview-path" id="tplPreviewPath">C:\Users\You\Videos\QuickCap\QuickCap_2026-12-17_19-42-10_replay.mp4</code>
+              <div class="sanitizer-pill is-clean" id="tplGuardStatus" role="status" aria-live="polite">
+                Sanitizer Guard: Clean filename segment — zero illegal chars or reserved names.
+              </div>
+            </div>
+          </article>
+
+          <!-- Interactive Bitrate & Storage Estimator -->
+          <article class="tool-card" aria-labelledby="estCardHeading">
+            <div class="tool-card-head">
+              <div class="tool-card-title-wrap">
+                <div class="tool-icon is-emerald" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                    <line x1="12" y1="22.08" x2="12" y2="12" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 id="estCardHeading" data-i18n="est.title">Interactive Bitrate &amp; Storage Estimator</h3>
+                  <p class="tool-subtitle" data-i18n="est.subtitle">Estimate recording throughput, 3-minute Replay ring size, and Discord upload fit.</p>
+                </div>
+              </div>
+              <span class="tool-tag">Storage &amp; Codec</span>
+            </div>
+
+            <div class="field-block">
+              <span class="field-label" data-i18n="est.resLabel">Resolution</span>
+              <div class="seg-group" id="estResGroup" role="group" aria-label="Resolution">
+                <button type="button" class="seg-btn" data-est-res="1080p" aria-pressed="true">1080p</button>
+                <button type="button" class="seg-btn" data-est-res="1440p" aria-pressed="false">1440p</button>
+                <button type="button" class="seg-btn" data-est-res="4k" aria-pressed="false">4K</button>
+              </div>
+            </div>
+
+            <div class="field-block">
+              <span class="field-label" data-i18n="est.fpsLabel">Frame Rate</span>
+              <div class="seg-group" id="estFpsGroup" role="group" aria-label="Frame rate">
+                <button type="button" class="seg-btn" data-est-fps="30" aria-pressed="false">30 FPS</button>
+                <button type="button" class="seg-btn" data-est-fps="60" aria-pressed="true">60 FPS</button>
+                <button type="button" class="seg-btn" data-est-fps="120" aria-pressed="false">120 FPS</button>
+              </div>
+            </div>
+
+            <div class="field-block">
+              <span class="field-label" data-i18n="est.codecLabel">Video Codec Pipeline</span>
+              <div class="seg-group" id="estCodecGroup" role="group" aria-label="Video codec">
+                <button type="button" class="seg-btn" data-est-codec="nvenc_h264" aria-pressed="true">NVENC H.264</button>
+                <button type="button" class="seg-btn" data-est-codec="amf_h264" aria-pressed="false">AMF H.264</button>
+                <button type="button" class="seg-btn" data-est-codec="qsv_h264" aria-pressed="false">QSV H.264</button>
+                <button type="button" class="seg-btn" data-est-codec="hevc" aria-pressed="false">HEVC / H.265</button>
+                <button type="button" class="seg-btn" data-est-codec="x264" aria-pressed="false">x264 CPU</button>
+              </div>
+            </div>
+
+            <div class="est-slider-wrap">
+              <div class="est-slider-top">
+                <label for="estDurationSlider" class="field-label" style="margin:0;" data-i18n="est.durationLabel">Duration (10s – 60 min)</label>
+                <span class="est-duration-val" id="estDurationReadout">15 sec</span>
+              </div>
+              <input type="range" id="estDurationSlider" class="est-range" min="0" max="69" step="1" value="1" />
+              <div class="preset-chips" id="estDurationPresets">
+                <button type="button" class="preset-chip" data-duration-idx="0">10s</button>
+                <button type="button" class="preset-chip is-active" data-duration-idx="1">15s</button>
+                <button type="button" class="preset-chip" data-duration-idx="4">30s</button>
+                <button type="button" class="preset-chip" data-duration-idx="12">3m</button>
+                <button type="button" class="preset-chip" data-duration-idx="24">15m</button>
+                <button type="button" class="preset-chip" data-duration-idx="69">60m</button>
+              </div>
+            </div>
+
+            <div class="est-readout-grid" aria-live="polite">
+              <div class="est-stat">
+                <span class="est-stat-label" data-i18n="est.mbPerMinLabel">Estimated MB/min</span>
+                <span class="est-stat-val" id="estMbPerMin">91.4 MB/min</span>
+                <span class="est-stat-sub" id="estBitrateMbps">~12.2 Mbps (incl. 192k AAC)</span>
+              </div>
+
+              <div class="est-stat">
+                <span class="est-stat-label" data-i18n="est.totalSizeLabel">Total File Size</span>
+                <span class="est-stat-val" id="estTotalSize">22.9 MB</span>
+                <span class="est-stat-sub" id="estTotalDurationSub">15 sec clip</span>
+              </div>
+
+              <div class="est-stat">
+                <span class="est-stat-label" data-i18n="est.replayRingLabel">Instant Replay Ring (3m)</span>
+                <span class="est-stat-val" id="estReplayFootprint">274.3 MB</span>
+                <span class="est-stat-sub" data-i18n="est.replayRingSub">Rolling 2s ring footprint</span>
+              </div>
+
+              <div class="est-stat">
+                <span class="est-stat-label" data-i18n="est.discordLabel">Discord Upload Fit</span>
+                <span class="discord-badge is-fit-25" id="estDiscordBadge">Fits Discord 25 MB</span>
+                <span class="est-stat-sub" id="estDiscordHint">Ready for Discord Nitro Basic / Boost</span>
+              </div>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -2070,16 +2748,17 @@
     <section class="section" id="download">
       <div class="container">
         <div class="section-header">
-          <p class="section-eyebrow" data-i18n="dl.eyebrow">GET QUICKCAP v2.1.0</p>
-          <h2 class="section-title" data-i18n="dl.title">Download Portable, Slim, or Build from Source</h2>
+          <p class="section-eyebrow" data-i18n="dl.eyebrow">GET QUICKCAP v2.2.0</p>
+          <h2 class="section-title" data-i18n="dl.title">Download Portable, Slim, Package Manager, or Build from Source</h2>
           <p class="section-desc" data-i18n="dl.desc">
-            Choose zero-install portability with FFmpeg bundled, the ultra-small ~2 MB Slim archive, or compile cleanly from source.
+            Choose zero-install portability with FFmpeg bundled, the ultra-small ~2 MB Slim archive, install via Scoop or WinGet, or compile cleanly from source.
           </p>
         </div>
 
         <div class="download-tabs" role="tablist" aria-label="Distribution options">
           <button type="button" class="dl-tab" id="dlTabPortable" role="tab" aria-selected="true" aria-controls="dlPanelPortable" data-dl-tab="portable" data-i18n="dl.tabPortable">Portable ZIP (Zero Install)</button>
           <button type="button" class="dl-tab" id="dlTabSlim" role="tab" aria-selected="false" aria-controls="dlPanelSlim" data-dl-tab="slim" data-i18n="dl.tabSlim">Slim (~2 MB + .NET 8)</button>
+          <button type="button" class="dl-tab" id="dlTabPackages" role="tab" aria-selected="false" aria-controls="dlPanelPackages" data-dl-tab="packages" data-i18n="dl.tabPackages">Scoop / WinGet</button>
           <button type="button" class="dl-tab" id="dlTabSource" role="tab" aria-selected="false" aria-controls="dlPanelSource" data-dl-tab="source" data-i18n="dl.tabSource">Build from Source</button>
         </div>
 
@@ -2094,9 +2773,11 @@
               <ul class="dl-checklist">
                 <li><span class="dl-check-dot">✓</span><span data-i18n="dl.portableBullet1">No administrator rights or Windows installer required</span></li>
                 <li><span class="dl-check-dot">✓</span><span data-i18n="dl.portableBullet2">Bundled ffmpeg.exe + SHA256SUMS.txt integrity file</span></li>
-                <li><span class="dl-check-dot">✓</span><span data-i18n="dl.portableBullet3">CLI flags: --portable, --diagnostics, --lang en|tr</span></li>
+                <li><span class="dl-check-dot">✓</span><span data-i18n="dl.portableBullet3">CLI flags: --portable, --diagnostics, --lang en|tr|de</span></li>
               </ul>
-              <a href="https://github.com/Tarik-ys/QuickCap/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="dl.releasesBtn">Open Latest Releases</a>
+              <div class="dl-cta-row">
+                <a href="https://github.com/Tarik-ys/QuickCap/releases/tag/v2.2.0" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="dl.portableBtn">Portable ZIP (v2.2.0 Release)</a>
+              </div>
             </div>
 
             <div class="code-stack">
@@ -2118,7 +2799,7 @@
                     <span data-i18n="dl.copy">Copy</span>
                   </button>
                 </div>
-                <pre><code id="codePortableHash">Get-FileHash .\QuickCap-2.1.0-win-x64-portable.zip -Algorithm SHA256</code></pre>
+                <pre><code id="codePortableHash">Get-FileHash .\QuickCap-2.2.0-win-x64-portable.zip -Algorithm SHA256</code></pre>
               </div>
             </div>
           </div>
@@ -2137,7 +2818,9 @@
                 <li><span class="dl-check-dot">✓</span><span data-i18n="dl.slimBullet2">Requires .NET 8 Windows Desktop Runtime (x64)</span></li>
                 <li><span class="dl-check-dot">✓</span><span data-i18n="dl.slimBullet3">Fetch clean official FFmpeg via scripts/download-ffmpeg.ps1</span></li>
               </ul>
-              <a href="https://github.com/Tarik-ys/QuickCap/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="dl.releasesBtn">Open Latest Releases</a>
+              <div class="dl-cta-row">
+                <a href="https://github.com/Tarik-ys/QuickCap/releases/tag/v2.2.0" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="dl.slimBtn">Slim ZIP (v2.2.0 Release)</a>
+              </div>
             </div>
 
             <div class="code-stack">
@@ -2159,7 +2842,55 @@ pwsh -File scripts/download-ffmpeg.ps1</code></pre>
                     <span data-i18n="dl.copy">Copy</span>
                   </button>
                 </div>
-                <pre><code id="codeSlimRun">.\QuickCap.exe --lang en</code></pre>
+                <pre><code id="codeSlimRun">.\QuickCap.exe --lang en   # or tr | de | auto</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scoop / WinGet Panel -->
+        <div class="dl-panel" id="dlPanelPackages" role="tabpanel" aria-labelledby="dlTabPackages" hidden>
+          <div class="dl-panel-grid">
+            <div class="dl-panel-info">
+              <h3 data-i18n="dl.pkgTitle">Windows Package Managers (Scoop &amp; WinGet)</h3>
+              <p data-i18n="dl.pkgDesc">
+                Install QuickCap v2.2.0 directly via Scoop or WinGet using the official manifests in packaging/, preserving ./data across updates.
+              </p>
+              <ul class="dl-checklist">
+                <li><span class="dl-check-dot">✓</span><span data-i18n="dl.pkgBullet1">Scoop manifest persists ./data &amp; sets portable.flag</span></li>
+                <li><span class="dl-check-dot">✓</span><span data-i18n="dl.pkgBullet2">WinGet 1.6 singleton portable manifest (Tarik-ys.QuickCap)</span></li>
+                <li><span class="dl-check-dot">✓</span><span data-i18n="dl.pkgBullet3">Direct v2.2.0 Portable &amp; Slim ZIPs verified by SHA256SUMS.txt</span></li>
+              </ul>
+              <div class="dl-cta-row">
+                <a href="https://github.com/Tarik-ys/QuickCap/releases/tag/v2.2.0" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="dl.releasesBtn">Open v2.2.0 Release</a>
+                <a href="https://github.com/Tarik-ys/QuickCap/tree/main/packaging" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="dl.pkgManifestBtn">View Manifests</a>
+              </div>
+            </div>
+
+            <div class="code-stack">
+              <div class="code-card">
+                <div class="code-card-head">
+                  <span class="code-card-label" data-i18n="dl.cmdScoop">Install with Scoop (PowerShell)</span>
+                  <button type="button" class="copy-btn" data-copy-target="codePkgScoop">
+                    <span data-i18n="dl.copy">Copy</span>
+                  </button>
+                </div>
+                <pre><code id="codePkgScoop">scoop bucket add quickcap https://github.com/Tarik-ys/QuickCap
+scoop install quickcap/quickcap
+# Or directly from manifest URL:
+scoop install https://raw.githubusercontent.com/Tarik-ys/QuickCap/main/packaging/scoop/quickcap.json</code></pre>
+              </div>
+
+              <div class="code-card">
+                <div class="code-card-head">
+                  <span class="code-card-label" data-i18n="dl.cmdWinget">Install with WinGet (Windows Package Manager)</span>
+                  <button type="button" class="copy-btn" data-copy-target="codePkgWinget">
+                    <span data-i18n="dl.copy">Copy</span>
+                  </button>
+                </div>
+                <pre><code id="codePkgWinget">winget install Tarik-ys.QuickCap
+# Or install from local repository manifest:
+winget install --manifest .\packaging\winget\Tarik-ys.QuickCap.yaml</code></pre>
               </div>
             </div>
           </div>
@@ -2171,14 +2902,16 @@ pwsh -File scripts/download-ffmpeg.ps1</code></pre>
             <div class="dl-panel-info">
               <h3 data-i18n="dl.sourceTitle">Build &amp; Test from Source (.NET 8 SDK)</h3>
               <p data-i18n="dl.sourceDesc">
-                Clone the repository, download the official Gyan.dev FFmpeg binary, run the xUnit test suite, and build either a Portable or Slim release ZIP.
+                Clone the repository, download the official FFmpeg binary, run the xUnit test suite, and build either a Portable or Slim release ZIP.
               </p>
               <ul class="dl-checklist">
                 <li><span class="dl-check-dot">✓</span><span data-i18n="dl.sourceBullet1">Cross-platform compile enabled (EnableWindowsTargeting=true)</span></li>
-                <li><span class="dl-check-dot">✓</span><span data-i18n="dl.sourceBullet2">Automated xUnit tests covering settings, hotkeys, replay &amp; CLI</span></li>
+                <li><span class="dl-check-dot">✓</span><span data-i18n="dl.sourceBullet2">Automated xUnit tests covering power tools, i18n parity &amp; CLI</span></li>
                 <li><span class="dl-check-dot">✓</span><span data-i18n="dl.sourceBullet3">Reproducible packaging via scripts/publish-portable.ps1</span></li>
               </ul>
-              <a href="https://github.com/Tarik-ys/QuickCap" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="dl.repoBtn">Browse Source on GitHub</a>
+              <div class="dl-cta-row">
+                <a href="https://github.com/Tarik-ys/QuickCap" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="dl.repoBtn">Browse Source on GitHub</a>
+              </div>
             </div>
 
             <div class="code-stack">
@@ -2202,8 +2935,8 @@ dotnet test QuickCap.sln -c Release</code></pre>
                     <span data-i18n="dl.copy">Copy</span>
                   </button>
                 </div>
-                <pre><code id="codeSourcePublish">pwsh -File scripts/publish-portable.ps1 -Version v2.1.0
-pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
+                <pre><code id="codeSourcePublish">pwsh -File scripts/publish-portable.ps1 -Version 2.2.0
+pwsh -File scripts/publish-portable.ps1 -Slim -Version 2.2.0</code></pre>
               </div>
             </div>
           </div>
@@ -2264,17 +2997,18 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
 
       var I18N = {
         en: {
-          pageTitle: 'QuickCap — Ultra-Lightweight GPU-Accelerated Windows Screen Recorder',
+          pageTitle: 'QuickCap v2.2.0 — Ultra-Lightweight GPU-Accelerated Windows Screen Recorder',
           'nav.features': 'Features',
           'nav.modes': 'Modes',
+          'nav.powerTools': 'Power Tools',
           'nav.performance': 'Performance',
           'nav.shortcuts': 'Shortcuts',
           'nav.download': 'Download',
           'nav.github': 'View on GitHub',
-          'hero.eyebrow': 'WINDOWS 10 / 11 · .NET 8 WINFORMS · MIT OPEN SOURCE',
+          'hero.eyebrow': 'WINDOWS 10 / 11 · .NET 8 WINFORMS · MIT OPEN SOURCE · v2.2.0',
           'hero.title': 'Screen capture built for speed, not bloat.',
-          'hero.subtitle': 'QuickCap is a featherweight Windows screen recorder running at ~25 MB idle RAM with hardware-accelerated NVENC, AMF, and QSV pipelines, a 10s–5m Instant Replay ring buffer, live annotation, and zero telemetry.',
-          'hero.ctaPortable': 'Download Portable',
+          'hero.subtitle': 'QuickCap is a featherweight Windows screen recorder running at ~25 MB idle RAM with hardware-accelerated NVENC, AMF, and QSV pipelines, a 10s–5m Instant Replay ring buffer, filename templates, MP3 audio extraction, and zero telemetry.',
+          'hero.ctaPortable': 'Download Portable (v2.2.0)',
           'hero.ctaSource': 'Build from Source',
           'hero.metricRam': 'Idle Working Set',
           'hero.metricFps': 'DDA Zero-Copy',
@@ -2297,7 +3031,7 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           'hud.drawOn': 'Draw: Pen Active',
           'hud.keysOff': 'Keys: Off',
           'hud.keysOn': 'Keys: Ctrl+Shift+K',
-          'hud.toastSaved': 'Instant Replay saved: Replay_2026-12-17.mp4 (last 30s)',
+          'hud.toastSaved': 'Instant Replay saved: QuickCap_2026-12-17_19-42-10_replay.mp4 (last 30s)',
           'features.eyebrow': 'ARCHITECTURE & DESIGN',
           'features.title': 'Native Windows efficiency from tray to encoder',
           'features.desc': 'Every subsystem is built directly on C# .NET 8, WinForms, NAudio, and FFmpeg without browser engines or background telemetry agents.',
@@ -2308,14 +3042,54 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           'feat3.title': 'Dual-Track Audio & Noise Gate',
           'feat3.desc': 'Capture system WASAPI loopback and microphone simultaneously with independent 0–200% gain, -42 dB noise gate, and multi-track muxing.',
           'feat4.title': 'Post-Capture Studio & Gallery',
-          'feat4.desc': 'Lossless stream-copy trimming, bitrate compression presets, high-palette GIF export, and an instant built-in recordings browser.',
+          'feat4.desc': 'Lossless stream-copy trimming, Discord 8/10/25 MB compression presets, MP3 audio extraction, high-palette GIF export, and storage usage gallery.',
           'feat5.title': 'Live Annotation & Keycaps',
           'feat5.desc': 'Sketch arrows, highlights, and rectangles over active recordings or display crisp keystroke badges and click ripples for tutorials.',
-          'feat6.title': 'Portable & Zero Telemetry',
-          'feat6.desc': 'Run anywhere with portable.flag or --portable storing config in ./data. No accounts, no analytics, and bilingual EN/TR UI.',
+          'feat6.title': 'Portable, EN/TR/DE & Zero Telemetry',
+          'feat6.desc': 'Run anywhere with portable.flag or --portable storing config in ./data. Opt-in GitHub update check only, zero analytics, and EN/TR/DE UI.',
           'modes.eyebrow': '8 WORKFLOWS IN ONE TRAY APP',
           'modes.title': 'Interactive Capture Modes Explorer',
           'modes.desc': 'Select any mode to preview its capture pipeline, default global hotkey, and output behavior.',
+          'tools.eyebrow': 'v2.2 POWER TOOLS LAB',
+          'tools.title': 'Filename Template Builder & Storage Estimator',
+          'tools.desc': "Test QuickCap's Windows-safe FilenameTemplateService sanitization rules and estimate file sizes, 3-minute Instant Replay rings, and Discord upload fit before capturing.",
+          'tpl.title': 'Interactive Filename Template Builder',
+          'tpl.subtitle': 'Compose dynamic output names with automatic illegal-character and Windows reserved-name protection.',
+          'tpl.patternLabel': 'Template Pattern',
+          'tpl.defaultHint': 'Default: QuickCap_{date}_{time}_{mode}',
+          'tpl.resetBtn': 'Reset',
+          'tpl.tokensLabel': 'Click to Insert Token',
+          'tpl.modeLabel': 'Capture Mode ({mode})',
+          'tpl.appLabel': 'Active App ({app})',
+          'tpl.fpsLabel': 'Frame Rate ({fps})',
+          'tpl.encoderLabel': 'Encoder ({encoder})',
+          'tpl.presetsLabel': 'App Presets & Sanitizer Guard Tests',
+          'tpl.subfolderLabel': 'Organize into per-app subfolder (OrganizeByActiveApp)',
+          'tpl.outputLabel': 'Live Sanitized Output Path',
+          'tpl.guardClean': 'Sanitizer Guard: Clean filename segment — zero illegal chars or reserved names.',
+          'tpl.guardNeutralized': 'Sanitizer Guard Active: Stripped unsafe characters / traversal or prefixed Windows reserved name.',
+          'tpl.guardFallback': 'Sanitizer Guard Active: Empty input replaced safely with fallback segment.',
+          'est.title': 'Interactive Bitrate & Storage Estimator',
+          'est.subtitle': 'Estimate recording throughput, 3-minute Replay ring size, and Discord upload fit.',
+          'est.resLabel': 'Resolution',
+          'est.fpsLabel': 'Frame Rate',
+          'est.codecLabel': 'Video Codec Pipeline',
+          'est.durationLabel': 'Duration (10s – 60 min)',
+          'est.mbPerMinLabel': 'Estimated MB/min',
+          'est.totalSizeLabel': 'Total File Size',
+          'est.replayRingLabel': 'Instant Replay Ring (3m)',
+          'est.replayRingSub': 'Rolling 2s ring footprint',
+          'est.discordLabel': 'Discord Upload Fit',
+          'est.bitrateSub': '~{mbps} Mbps (incl. 192k AAC)',
+          'est.clipSub': '{duration} capture',
+          'est.secUnit': 'sec',
+          'est.minUnit': 'min',
+          'est.badge10': 'Fits Discord 10 MB Free',
+          'est.badge25': 'Fits Discord 25 MB',
+          'est.badgeCompress': 'Use QuickCap Compress',
+          'est.hint10': 'Uploads directly on Discord Free (10 MB limit)',
+          'est.hint25': 'Use Discord 10 MB preset for Free or upload at 25 MB',
+          'est.hintCompress': 'Use Post-Capture Discord 8 / 10 / 25 MB preset',
           'perf.eyebrow': 'FOOTPRINT & HARDWARE ACCELERATION',
           'perf.title': 'Built lean — leaves your GPU for your work',
           'perf.desc': 'No embedded Chromium runtime or bloated UI layers. Compare QuickCap against heavy studio suites and Electron recorders, and see supported hardware encoders.',
@@ -2345,18 +3119,20 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           'keys.catOverlays': 'Overlays',
           'keys.empty': 'No shortcuts matched your filter.',
           'keys.reset': 'Reset Filter',
-          'dl.eyebrow': 'GET QUICKCAP v2.1.0',
-          'dl.title': 'Download Portable, Slim, or Build from Source',
-          'dl.desc': 'Choose zero-install portability with FFmpeg bundled, the ultra-small ~2 MB Slim archive, or compile cleanly from source.',
+          'dl.eyebrow': 'GET QUICKCAP v2.2.0',
+          'dl.title': 'Download Portable, Slim, Package Manager, or Build from Source',
+          'dl.desc': 'Choose zero-install portability with FFmpeg bundled, the ultra-small ~2 MB Slim archive, install via Scoop or WinGet, or compile cleanly from source.',
           'dl.tabPortable': 'Portable ZIP (Zero Install)',
           'dl.tabSlim': 'Slim (~2 MB + .NET 8)',
+          'dl.tabPackages': 'Scoop / WinGet',
           'dl.tabSource': 'Build from Source',
           'dl.portableTitle': 'Self-Contained Portable ZIP (win-x64)',
           'dl.portableDesc': 'Extract and run immediately on Windows 10/11 (x64) with zero installation. Includes .NET 8 runtime, FFmpeg, portable.flag (settings stored in ./data), and SHA-256 verification checksums.',
           'dl.portableBullet1': 'No administrator rights or Windows installer required',
           'dl.portableBullet2': 'Bundled ffmpeg.exe + SHA256SUMS.txt integrity file',
-          'dl.portableBullet3': 'CLI flags: --portable, --diagnostics, --lang en|tr',
-          'dl.releasesBtn': 'Open Latest Releases',
+          'dl.portableBullet3': 'CLI flags: --portable, --diagnostics, --lang en|tr|de',
+          'dl.portableBtn': 'Portable ZIP (v2.2.0 Release)',
+          'dl.releasesBtn': 'Open v2.2.0 Release',
           'dl.cmdPortableRun': 'Run portable diagnostics',
           'dl.cmdVerifyHash': 'Verify SHA-256 checksum (PowerShell)',
           'dl.slimTitle': 'Framework-Dependent Slim (~2 MB)',
@@ -2364,12 +3140,21 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           'dl.slimBullet1': 'Tiny ~2 MB QuickCap executable package',
           'dl.slimBullet2': 'Requires .NET 8 Windows Desktop Runtime (x64)',
           'dl.slimBullet3': 'Fetch clean official FFmpeg via scripts/download-ffmpeg.ps1',
+          'dl.slimBtn': 'Slim ZIP (v2.2.0 Release)',
           'dl.cmdSlimPrereq': 'Install .NET 8 Desktop Runtime & fetch FFmpeg',
           'dl.cmdSlimRun': 'Launch Slim build with explicit language',
+          'dl.pkgTitle': 'Windows Package Managers (Scoop & WinGet)',
+          'dl.pkgDesc': 'Install QuickCap v2.2.0 directly via Scoop or WinGet using the official manifests in packaging/, preserving ./data across updates.',
+          'dl.pkgBullet1': 'Scoop manifest persists ./data & sets portable.flag',
+          'dl.pkgBullet2': 'WinGet 1.6 singleton portable manifest (Tarik-ys.QuickCap)',
+          'dl.pkgBullet3': 'Direct v2.2.0 Portable & Slim ZIPs verified by SHA256SUMS.txt',
+          'dl.pkgManifestBtn': 'View Manifests',
+          'dl.cmdScoop': 'Install with Scoop (PowerShell)',
+          'dl.cmdWinget': 'Install with WinGet (Windows Package Manager)',
           'dl.sourceTitle': 'Build & Test from Source (.NET 8 SDK)',
-          'dl.sourceDesc': 'Clone the repository, download the official Gyan.dev FFmpeg binary, run the xUnit test suite, and build either a Portable or Slim release ZIP.',
+          'dl.sourceDesc': 'Clone the repository, download the official FFmpeg binary, run the xUnit test suite, and build either a Portable or Slim release ZIP.',
           'dl.sourceBullet1': 'Cross-platform compile enabled (EnableWindowsTargeting=true)',
-          'dl.sourceBullet2': 'Automated xUnit tests covering settings, hotkeys, replay & CLI',
+          'dl.sourceBullet2': 'Automated xUnit tests covering power tools, i18n parity & CLI',
           'dl.sourceBullet3': 'Reproducible packaging via scripts/publish-portable.ps1',
           'dl.repoBtn': 'Browse Source on GitHub',
           'dl.cmdSourceClone': 'Clone, fetch FFmpeg & run xUnit tests',
@@ -2391,17 +3176,18 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           'footer.backTop': 'Back to top ↑'
         },
         tr: {
-          pageTitle: 'QuickCap — Ultra Hafif, GPU Hızlandırmalı Windows Ekran Kaydedici',
+          pageTitle: 'QuickCap v2.2.0 — Ultra Hafif, GPU Hızlandırmalı Windows Ekran Kaydedici',
           'nav.features': 'Özellikler',
           'nav.modes': 'Modlar',
+          'nav.powerTools': 'Güç Araçları',
           'nav.performance': 'Performans',
           'nav.shortcuts': 'Kısayollar',
           'nav.download': 'İndir',
           'nav.github': "GitHub'da İncele",
-          'hero.eyebrow': 'WINDOWS 10 / 11 · .NET 8 WINFORMS · MIT AÇIK KAYNAK',
+          'hero.eyebrow': 'WINDOWS 10 / 11 · .NET 8 WINFORMS · MIT AÇIK KAYNAK · v2.2.0',
           'hero.title': 'Şişkinlik değil, hız için tasarlanan ekran kaydı.',
-          'hero.subtitle': 'QuickCap, boşta ~25 MB RAM tüketen, NVENC/AMF/QSV donanım hızlandırmalı, 10 sn–5 dk Anlık Tekrar önbellekli, canlı çizim destekli ve sıfır telemetrili Windows ekran kaydedicisidir.',
-          'hero.ctaPortable': 'Taşınabilir İndir',
+          'hero.subtitle': 'QuickCap, boşta ~25 MB RAM tüketen, NVENC/AMF/QSV donanım hızlandırmalı, 10 sn–5 dk Anlık Tekrar önbellekli, dosya adı şablonlu, MP3 ses ayıklamalı ve sıfır telemetrili Windows ekran kaydedicisidir.',
+          'hero.ctaPortable': 'Taşınabilir İndir (v2.2.0)',
           'hero.ctaSource': 'Kaynaktan Derle',
           'hero.metricRam': 'Boşta RAM Kullanımı',
           'hero.metricFps': 'DDA Sıfır-Kopya',
@@ -2424,7 +3210,7 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           'hud.drawOn': 'Çizim: Kalem Aktif',
           'hud.keysOff': 'Tuşlar: Kapalı',
           'hud.keysOn': 'Tuşlar: Ctrl+Shift+K',
-          'hud.toastSaved': 'Anlık Tekrar kaydedildi: Replay_2026-12-17.mp4 (son 30 sn)',
+          'hud.toastSaved': 'Anlık Tekrar kaydedildi: QuickCap_2026-12-17_19-42-10_replay.mp4 (son 30 sn)',
           'features.eyebrow': 'MİMARİ VE TASARIM',
           'features.title': 'Sistem tepsisinden kodlayıcıya yerli Windows verimliliği',
           'features.desc': 'Her alt sistem tarayıcı motorları veya arka plan telemetri servisleri olmadan doğrudan C# .NET 8, WinForms, NAudio ve FFmpeg üzerinde çalışır.',
@@ -2435,14 +3221,54 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           'feat3.title': 'Çift Kanallı Ses & Gürültü Kapısı',
           'feat3.desc': 'WASAPI sistem sesi ve mikrofonu %0–200 bağımsız kazanç, -42 dB gürültü kapısı ve ayrı ses izi desteğiyle eşzamanlı kaydeder.',
           'feat4.title': 'Kayıt Sonrası Stüdyo & Galeri',
-          'feat4.desc': 'Kayıpsız kırpma, sıkıştırma ön ayarları, yüksek paletli GIF dışa aktarma ve dahili kayıt galerisi tek pencerede sunulur.',
+          'feat4.desc': 'Kayıpsız kırpma, Discord 8/10/25 MB sıkıştırma ön ayarları, MP3 ses ayıklama, yüksek paletli GIF dışa aktarma ve depolama istatistikli galeri.',
           'feat5.title': 'Canlı Çizim & Tuş Göstergesi',
           'feat5.desc': 'Kayıt sırasında ekran üzerine ok, vurgulayıcı ve dikdörtgen çizin; eğitim videoları için gerçek zamanlı tuş ve tıklama halkaları gösterin.',
-          'feat6.title': 'Taşınabilir & Sıfır Telemetri',
-          'feat6.desc': 'portable.flag veya --portable ile ayarları ./data içinde saklayın. Hesap yok, reklam yok, çift dilli TR/EN arayüz.',
+          'feat6.title': 'Taşınabilir, EN/TR/DE & Sıfır Telemetri',
+          'feat6.desc': 'portable.flag veya --portable ile ayarları ./data içinde saklayın. Yalnızca isteğe bağlı GitHub güncelleme denetimi, sıfır izleme ve EN/TR/DE arayüz.',
           'modes.eyebrow': 'TEK TEPSİ UYGULAMASINDA 8 İŞ AKIŞI',
           'modes.title': 'Etkileşimli Kayıt Modları Keşfi',
           'modes.desc': 'Yakalama hattını, varsayılan genel kısayolunu ve çıktı davranışını görmek için bir mod seçin.',
+          'tools.eyebrow': 'v2.2 GÜÇ ARAÇLARI LABORATUVARI',
+          'tools.title': 'Dosya Adı Şablonu Oluşturucu & Depolama Hesaplayıcı',
+          'tools.desc': 'Kayıt öncesinde QuickCap Windows uyumlu FilenameTemplateService temizleme kurallarını test edin; dosya boyutunu, 3 dakikalık Tekrar önbelleğini ve Discord limit uyumunu hesaplayın.',
+          'tpl.title': 'Etkileşimli Dosya Adı Şablonu Oluşturucu',
+          'tpl.subtitle': 'Geçersiz karakter ve Windows ayrılmış dosya adı korumasıyla dinamik çıktı adları oluşturun.',
+          'tpl.patternLabel': 'Şablon Kalıbı',
+          'tpl.defaultHint': 'Varsayılan: QuickCap_{date}_{time}_{mode}',
+          'tpl.resetBtn': 'Sıfırla',
+          'tpl.tokensLabel': 'Eklemek İçin Belirtece Tıklayın',
+          'tpl.modeLabel': 'Kayıt Modu ({mode})',
+          'tpl.appLabel': 'Etkin Uygulama ({app})',
+          'tpl.fpsLabel': 'Kare Hızı ({fps})',
+          'tpl.encoderLabel': 'Kodlayıcı ({encoder})',
+          'tpl.presetsLabel': 'Uygulama Ön Ayarları & Koruma Testleri',
+          'tpl.subfolderLabel': 'Uygulamaya göre alt klasörde düzenle (OrganizeByActiveApp)',
+          'tpl.outputLabel': 'Canlı Temizlenmiş Çıktı Yolu',
+          'tpl.guardClean': 'Koruma Kalkanı: Temiz dosya adı bölümü — geçersiz karakter veya ayrılmış ad yok.',
+          'tpl.guardNeutralized': 'Koruma Devrede: Güvensiz karakterler / yol geçişi temizlendi veya Windows ayrılmış adı korundu.',
+          'tpl.guardFallback': 'Koruma Devrede: Boş girdi güvenli yedek bölümle değiştirildi.',
+          'est.title': 'Etkileşimli Bit Hızı & Depolama Hesaplayıcı',
+          'est.subtitle': 'Kayıt hızını, 3 dakikalık Anlık Tekrar disk boyutunu ve Discord yükleme uyumunu hesaplayın.',
+          'est.resLabel': 'Çözünürlük',
+          'est.fpsLabel': 'Kare Hızı',
+          'est.codecLabel': 'Video Kodlayıcı Hattı',
+          'est.durationLabel': 'Süre (10 sn – 60 dk)',
+          'est.mbPerMinLabel': 'Tahmini MB/dk',
+          'est.totalSizeLabel': 'Toplam Dosya Boyutu',
+          'est.replayRingLabel': 'Anlık Tekrar Halkası (3 dk)',
+          'est.replayRingSub': 'Dönen 2 sn segment alanı',
+          'est.discordLabel': 'Discord Yükleme Uyumu',
+          'est.bitrateSub': '~{mbps} Mbps (192k AAC dahil)',
+          'est.clipSub': '{duration} kayıt',
+          'est.secUnit': 'sn',
+          'est.minUnit': 'dk',
+          'est.badge10': 'Discord 10 MB Ücretsiz Sığar',
+          'est.badge25': 'Discord 25 MB Sığar',
+          'est.badgeCompress': 'QuickCap Sıkıştırma Kullan',
+          'est.hint10': 'Discord Ücretsiz (10 MB) sınırına doğrudan sığar',
+          'est.hint25': 'Ücretsiz sınır için 10 MB ön ayarını veya 25 MB yüklemeyi kullanın',
+          'est.hintCompress': 'Kayıt Sonrası Discord 8 / 10 / 25 MB ön ayarını kullanın',
           'perf.eyebrow': 'AYAK İZİ VE DONANIM HIZLANDIRMA',
           'perf.title': 'Hafif mimari — GPU gücünü işinize bırakır',
           'perf.desc': 'Gömülü Chromium veya ağır arayüz katmanları yok. QuickCap değerlerini stüdyo yazılımları ve Electron kaydedicilerle karşılaştırın.',
@@ -2472,18 +3298,20 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           'keys.catOverlays': 'Katmanlar',
           'keys.empty': 'Aramanızla eşleşen kısayol bulunamadı.',
           'keys.reset': 'Filtreyi Sıfırla',
-          'dl.eyebrow': 'QUICKCAP v2.1.0 EDİNİN',
-          'dl.title': 'Taşınabilir, Slim İndirin veya Kaynaktan Derleyin',
-          'dl.desc': 'FFmpeg dahil kurulumsuz taşınabilir paketi, ~2 MB boyutundaki Slim sürümü seçin veya kaynaktan derleyin.',
+          'dl.eyebrow': 'QUICKCAP v2.2.0 EDİNİN',
+          'dl.title': 'Taşınabilir, Slim, Paket Yöneticisi veya Kaynaktan Derleme',
+          'dl.desc': 'FFmpeg dahil kurulumsuz taşınabilir paketi, ~2 MB Slim sürümü seçin, Scoop/WinGet ile kurun veya kaynaktan derleyin.',
           'dl.tabPortable': 'Taşınabilir ZIP (Kurulumsuz)',
           'dl.tabSlim': 'Slim (~2 MB + .NET 8)',
+          'dl.tabPackages': 'Scoop / WinGet',
           'dl.tabSource': 'Kaynaktan Derle',
           'dl.portableTitle': 'Bağımsız Taşınabilir ZIP (win-x64)',
           'dl.portableDesc': 'Windows 10/11 (x64) üzerinde kurulum gerektirmeden çıkarıp çalıştırın. .NET 8 çalışma zamanı, FFmpeg, portable.flag (./data ayarı) ve SHA-256 doğrulama içerir.',
           'dl.portableBullet1': 'Yönetici yetkisi veya Windows kurulum sihirbazı gerektirmez',
           'dl.portableBullet2': 'Dahili ffmpeg.exe + SHA256SUMS.txt doğrulama dosyası',
-          'dl.portableBullet3': 'CLI bayrakları: --portable, --diagnostics, --lang en|tr',
-          'dl.releasesBtn': 'Son Sürümleri Aç',
+          'dl.portableBullet3': 'CLI bayrakları: --portable, --diagnostics, --lang en|tr|de',
+          'dl.portableBtn': 'Taşınabilir ZIP (v2.2.0 Sürümü)',
+          'dl.releasesBtn': 'v2.2.0 Sürümünü Aç',
           'dl.cmdPortableRun': 'Taşınabilir modu ve tanılama çıktısını çalıştır',
           'dl.cmdVerifyHash': 'SHA-256 özetini doğrula (PowerShell)',
           'dl.slimTitle': 'Framework Bağımlı Slim (~2 MB)',
@@ -2491,12 +3319,21 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           'dl.slimBullet1': 'Yalnızca ~2 MB boyutunda QuickCap yürütülebilir paketi',
           'dl.slimBullet2': '.NET 8 Windows Desktop Runtime (x64) gerektirir',
           'dl.slimBullet3': 'Resmi FFmpeg sürümünü scripts/download-ffmpeg.ps1 ile indirin',
+          'dl.slimBtn': 'Slim ZIP (v2.2.0 Sürümü)',
           'dl.cmdSlimPrereq': '.NET 8 Desktop Runtime kur ve FFmpeg indir',
           'dl.cmdSlimRun': 'Slim sürümünü seçili dille başlat',
+          'dl.pkgTitle': 'Windows Paket Yöneticileri (Scoop & WinGet)',
+          'dl.pkgDesc': 'packaging/ içindeki resmi bildirimlerle QuickCap v2.2.0 sürümünü Scoop veya WinGet üzerinden doğrudan kurun; ./data klasörü güncellemelerde korunur.',
+          'dl.pkgBullet1': 'Scoop bildirimi ./data klasörünü korur ve portable.flag oluşturur',
+          'dl.pkgBullet2': 'WinGet 1.6 tekil taşınabilir bildirimi (Tarik-ys.QuickCap)',
+          'dl.pkgBullet3': 'SHA256SUMS.txt ile doğrulanmış doğrudan v2.2.0 Portable ve Slim ZIP bağlantıları',
+          'dl.pkgManifestBtn': 'Bildirimleri Görüntüle',
+          'dl.cmdScoop': 'Scoop ile kur (PowerShell)',
+          'dl.cmdWinget': 'WinGet ile kur (Windows Paket Yöneticisi)',
           'dl.sourceTitle': 'Kaynaktan Derle ve Test Et (.NET 8 SDK)',
-          'dl.sourceDesc': 'Depoyu klonlayın, resmi Gyan.dev FFmpeg dosyasını indirin, xUnit testlerini çalıştırın ve Taşınabilir veya Slim ZIP paketini oluşturun.',
+          'dl.sourceDesc': 'Depoyu klonlayın, resmi FFmpeg dosyasını indirin, xUnit testlerini çalıştırın ve Taşınabilir veya Slim ZIP paketini oluşturun.',
           'dl.sourceBullet1': 'Çapraz platform derleme etkin (EnableWindowsTargeting=true)',
-          'dl.sourceBullet2': 'Ayarlar, kısayollar, anlık tekrar ve CLI için xUnit testleri',
+          'dl.sourceBullet2': 'Güç araçları, 3 dil eşitliği ve CLI için otomatik xUnit testleri',
           'dl.sourceBullet3': 'scripts/publish-portable.ps1 ile tekrarlanabilir paketleme',
           'dl.repoBtn': "GitHub'da Kaynağı Gör",
           'dl.cmdSourceClone': 'Klonla, FFmpeg indir ve xUnit testlerini çalıştır',
@@ -2516,6 +3353,185 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           'footer.issues': 'Sorun Bildirimi',
           'footer.copyright': 'Telif Hakkı © 2026 Tarik-ys · MIT Lisansı ile yayınlanmıştır.',
           'footer.backTop': 'Yukarı çık ↑'
+        },
+        de: {
+          pageTitle: 'QuickCap v2.2.0 — Ultraleichter GPU-beschleunigter Windows-Bildschirmrekorder',
+          'nav.features': 'Funktionen',
+          'nav.modes': 'Modi',
+          'nav.powerTools': 'Power-Tools',
+          'nav.performance': 'Leistung',
+          'nav.shortcuts': 'Tastenkürzel',
+          'nav.download': 'Download',
+          'nav.github': 'Auf GitHub ansehen',
+          'hero.eyebrow': 'WINDOWS 10 / 11 · .NET 8 WINFORMS · MIT OPEN SOURCE · v2.2.0',
+          'hero.title': 'Bildschirmaufnahme für Tempo gebaut, nicht für Ballast.',
+          'hero.subtitle': 'QuickCap ist ein federleichter Windows-Bildschirmrekorder mit ~25 MB Leerlauf-RAM, NVENC-, AMF- und QSV-Hardwarebeschleunigung, 10s–5m Instant-Replay-Ringpuffer, Dateinamensvorlagen, MP3-Audioextraktion und null Telemetrie.',
+          'hero.ctaPortable': 'Portabel laden (v2.2.0)',
+          'hero.ctaSource': 'Aus Quellcode bauen',
+          'hero.metricRam': 'Leerlauf-RAM',
+          'hero.metricFps': 'DDA Zero-Copy',
+          'hero.metricTelemetryVal': '0 Byte',
+          'hero.metricTelemetry': 'Gesendete Telemetrie',
+          'hud.title': 'QuickCap HUD- & Tray-Simulator',
+          'hud.memLabel': 'Speicherbedarf',
+          'hud.pipelineLabel': 'Video-Pipeline (Klick)',
+          'hud.audioLabel': 'Mikrofon',
+          'hud.replayLabel': 'Replay-Puffer',
+          'hud.meterTitle': 'WASAPI-Loopback- & Mikrofonpegel',
+          'hud.saveReplay': 'Replay sichern (Ctrl+Shift+B)',
+          'hud.trayRec': 'Tray: Aufnahme',
+          'hud.trayPaused': 'Tray: Pausiert',
+          'hud.micActive': 'Mikrofon: Aktiv',
+          'hud.micMuted': 'Mikrofon: Stumm',
+          'hud.replayReady': '30s-Ring bereit',
+          'hud.replayPaused': 'Ring pausiert',
+          'hud.drawOff': 'Zeichnen: Aus',
+          'hud.drawOn': 'Zeichnen: Stift aktiv',
+          'hud.keysOff': 'Tasten: Aus',
+          'hud.keysOn': 'Tasten: Ctrl+Shift+K',
+          'hud.toastSaved': 'Instant Replay gespeichert: QuickCap_2026-12-17_19-42-10_replay.mp4 (letzte 30s)',
+          'features.eyebrow': 'ARCHITEKTUR & DESIGN',
+          'features.title': 'Native Windows-Effizienz vom Tray bis zum Encoder',
+          'features.desc': 'Jedes Subsystem basiert direkt auf C# .NET 8, WinForms, NAudio und FFmpeg – ohne Browser-Engine oder Hintergrund-Telemetrie.',
+          'feat1.title': 'DDA Zero-Copy GPU-Pipeline',
+          'feat1.desc': 'Nutzt Direct3D11 Desktop Duplication (ddagrab) direkt für NVENC, AMF oder QSV mit automatischem Fallback auf DDA-Software oder GDI.',
+          'feat2.title': '10s–300s Instant Replay',
+          'feat2.desc': 'Rollierende 2-Sekunden-MKV/MP4-Ringsegmente halten Speicher und Festplatte flach, bis Sie per Ctrl+Shift+B sichern.',
+          'feat3.title': 'Dual-Track-Audio & Noise Gate',
+          'feat3.desc': 'Nimmt WASAPI-Systemaudio und Mikrofon gleichzeitig mit 0–200 % Verstärkung, -42-dB-Noise-Gate und Mehrspuraudio auf.',
+          'feat4.title': 'Post-Capture Studio & Galerie',
+          'feat4.desc': 'Verlustfreies Schneiden, Discord 8/10/25-MB-Komprimierung, MP3-Audioextraktion, optimierter GIF-Export und Galerie mit Speicherübersicht.',
+          'feat5.title': 'Live-Annotation & Tasteneinblendung',
+          'feat5.desc': 'Zeichnen Sie Pfeile, Markierungen und Rechtecke live ins Video oder blenden Sie Tastenkürzel und Klick-Wellen für Tutorials ein.',
+          'feat6.title': 'Portabel, EN/TR/DE & Keine Telemetrie',
+          'feat6.desc': 'Überall lauffähig mit portable.flag oder --portable (./data). Optionale Update-Prüfung ohne Telemetrie und vollständige EN/TR/DE-Oberfläche.',
+          'modes.eyebrow': '8 WORKFLOWS IN EINER TRAY-APP',
+          'modes.title': 'Interaktiver Aufnahmemodus-Explorer',
+          'modes.desc': 'Wählen Sie einen Modus, um Pipeline, Standard-Hotkey und Ausgabeverhalten zu prüfen.',
+          'tools.eyebrow': 'v2.2 POWER-TOOLS-LABOR',
+          'tools.title': 'Dateinamensvorlagen-Builder & Speicherrechner',
+          'tools.desc': 'Testen Sie die Windows-sichere Bereinigung von FilenameTemplateService und berechnen Sie Dateigröße, 3-Minuten-Replay-Ring sowie Discord-Limit vor der Aufnahme.',
+          'tpl.title': 'Interaktiver Dateinamensvorlagen-Builder',
+          'tpl.subtitle': 'Dynamische Ausgabenamen mit automatischem Schutz vor ungültigen Zeichen und reservierten Windows-Namen.',
+          'tpl.patternLabel': 'Vorlagenmuster',
+          'tpl.defaultHint': 'Standard: QuickCap_{date}_{time}_{mode}',
+          'tpl.resetBtn': 'Zurücksetzen',
+          'tpl.tokensLabel': 'Klicken zum Einfügen',
+          'tpl.modeLabel': 'Aufnahmemodus ({mode})',
+          'tpl.appLabel': 'Aktive App ({app})',
+          'tpl.fpsLabel': 'Bildrate ({fps})',
+          'tpl.encoderLabel': 'Encoder ({encoder})',
+          'tpl.presetsLabel': 'App-Vorgaben & Sanitizer-Schutztests',
+          'tpl.subfolderLabel': 'In App-Unterordner einsortieren (OrganizeByActiveApp)',
+          'tpl.outputLabel': 'Bereinigte Live-Ausgabe',
+          'tpl.guardClean': 'Sanitizer-Schutz: Sauberes Segment — keine ungültigen Zeichen oder reservierten Namen.',
+          'tpl.guardNeutralized': 'Sanitizer-Schutz aktiv: Unsichere Zeichen / Pfadwechsel entfernt oder Windows-Gerätename geschützt.',
+          'tpl.guardFallback': 'Sanitizer-Schutz aktiv: Leere Eingabe sicher durch Fallback-Segment ersetzt.',
+          'est.title': 'Interaktiver Bitraten- & Speicherrechner',
+          'est.subtitle': 'Berechnen Sie Datenrate, 3-Minuten-Replay-Puffer und Discord-Upload-Passform.',
+          'est.resLabel': 'Auflösung',
+          'est.fpsLabel': 'Bildrate',
+          'est.codecLabel': 'Video-Codec-Pipeline',
+          'est.durationLabel': 'Dauer (10s – 60 Min.)',
+          'est.mbPerMinLabel': 'Geschätzte MB/Min.',
+          'est.totalSizeLabel': 'Gesamtgröße',
+          'est.replayRingLabel': 'Instant-Replay-Ring (3m)',
+          'est.replayRingSub': 'Rollierender 2s-Pufferbedarf',
+          'est.discordLabel': 'Discord-Upload-Check',
+          'est.bitrateSub': '~{mbps} Mbit/s (inkl. 192k AAC)',
+          'est.clipSub': '{duration} Aufnahme',
+          'est.secUnit': 'Sek.',
+          'est.minUnit': 'Min.',
+          'est.badge10': 'Passt in Discord 10 MB Free',
+          'est.badge25': 'Passt in Discord 25 MB',
+          'est.badgeCompress': 'QuickCap-Komprimierung nutzen',
+          'est.hint10': 'Direkter Upload mit Discord Free (10-MB-Limit)',
+          'est.hint25': 'Discord-10-MB-Preset für Free nutzen oder mit 25 MB senden',
+          'est.hintCompress': 'Post-Capture Discord 8 / 10 / 25 MB Preset anwenden',
+          'perf.eyebrow': 'FUSSABDRUCK & HARDWAREBESCHLEUNIGUNG',
+          'perf.title': 'Schlank gebaut — lässt Ihre GPU für Ihre Arbeit frei',
+          'perf.desc': 'Keine eingebettete Chromium-Runtime und keine aufgeblähten UI-Ebenen. Vergleichen Sie QuickCap mit Studio-Suiten und Electron-Rekordern.',
+          'perf.ramTitle': 'Arbeitsspeicher im Leerlauf',
+          'perf.ramUnit': 'Weniger ist besser (MB)',
+          'perf.obsLabel': 'Schwere Studio-Rekorder (OBS)',
+          'perf.electronLabel': 'Electron-basierte Bildschirmrekorder',
+          'perf.sizeTitle': 'Paket- & Binärgröße',
+          'perf.sizeUnit': 'Weniger ist besser (MB)',
+          'perf.slimLabel': 'QuickCap Slim (+ .NET 8 Runtime)',
+          'perf.portableLabel': 'QuickCap Portable (Eigenständig + FFmpeg)',
+          'perf.electronSizeLabel': 'Electron- / Studio-Vollinstaller',
+          'enc.gpuBadge': 'GPU · Zero-Copy',
+          'enc.cpuBadge': 'Auto-Fallback',
+          'enc.nvencDesc': 'Direktes D3D11-DDA-Zero-Copy-Encoding mit VBR-Qualität (p2–p5) sowie Spatial/Temporal AQ.',
+          'enc.amfDesc': 'Hardware-Radeon-VCN-Pipeline mit geringer Latenz per CQP und wählbaren Geschwindigkeitsprofilen.',
+          'enc.qsvDesc': 'Intel Quick Sync Video über nv12-Hardwareflächen und globale ICQ-Qualitätssteuerung.',
+          'enc.cpuDesc': 'Automatischer Null-Konfigurations-Fallback ohne dedizierte GPU, optimiert für ultrafast/veryfast CRF.',
+          'keys.eyebrow': 'GLOBALE TASTENKÜRZEL',
+          'keys.title': 'Interaktiver Tastenkürzel-Explorer',
+          'keys.desc': 'Jede Aktion besitzt ein intuitives globales Kürzel und ist in den Einstellungen frei belegbar. Filtern Sie die 10 Standards.',
+          'keys.searchLabel': 'Tastenkürzel suchen',
+          'keys.searchHint': 'Kürzel suchen (z. B. Replay, GIF, Ctrl+Shift+M)...',
+          'keys.catAll': 'Alle',
+          'keys.catCapture': 'Aufnahme',
+          'keys.catControls': 'Steuerung',
+          'keys.catOverlays': 'Overlays',
+          'keys.empty': 'Keine Tastenkürzel für diesen Filter gefunden.',
+          'keys.reset': 'Filter zurücksetzen',
+          'dl.eyebrow': 'QUICKCAP v2.2.0 LADEN',
+          'dl.title': 'Portable, Slim, Paketmanager oder aus Quellcode bauen',
+          'dl.desc': 'Wählen Sie das installationsfreie Portable-Paket samt FFmpeg, das ~2-MB-Slim-Archiv, Scoop/WinGet oder den Quellcode-Build.',
+          'dl.tabPortable': 'Portable ZIP (Ohne Setup)',
+          'dl.tabSlim': 'Slim (~2 MB + .NET 8)',
+          'dl.tabPackages': 'Scoop / WinGet',
+          'dl.tabSource': 'Aus Quellcode bauen',
+          'dl.portableTitle': 'Eigenständiges Portable-ZIP (win-x64)',
+          'dl.portableDesc': 'Unter Windows 10/11 (x64) ohne Installation entpacken und starten. Enthält .NET 8 Runtime, FFmpeg, portable.flag (./data) und SHA-256-Prüfsummen.',
+          'dl.portableBullet1': 'Keine Administratorrechte oder Windows-Installer nötig',
+          'dl.portableBullet2': 'Integrierte ffmpeg.exe + SHA256SUMS.txt Integritätsdatei',
+          'dl.portableBullet3': 'CLI-Schalter: --portable, --diagnostics, --lang en|tr|de',
+          'dl.portableBtn': 'Portable ZIP (v2.2.0 Release)',
+          'dl.releasesBtn': 'v2.2.0 Release öffnen',
+          'dl.cmdPortableRun': 'Portablen Modus & Diagnose ausführen',
+          'dl.cmdVerifyHash': 'SHA-256-Prüfsumme verifizieren (PowerShell)',
+          'dl.slimTitle': 'Framework-abhängiges Slim (~2 MB)',
+          'dl.slimDesc': 'Minimales ~2-MB-Archiv für Systeme mit installierter .NET 8 Desktop Runtime. Nutzt FFmpeg aus ./ffmpeg/ffmpeg.exe oder System-PATH.',
+          'dl.slimBullet1': 'Winziges ~2 MB QuickCap-Ausführungspaket',
+          'dl.slimBullet2': 'Erfordert .NET 8 Windows Desktop Runtime (x64)',
+          'dl.slimBullet3': 'Offizielles FFmpeg bequem per scripts/download-ffmpeg.ps1 laden',
+          'dl.slimBtn': 'Slim ZIP (v2.2.0 Release)',
+          'dl.cmdSlimPrereq': '.NET 8 Desktop Runtime installieren & FFmpeg laden',
+          'dl.cmdSlimRun': 'Slim-Build mit expliziter Sprache starten',
+          'dl.pkgTitle': 'Windows-Paketmanager (Scoop & WinGet)',
+          'dl.pkgDesc': 'Installieren Sie QuickCap v2.2.0 direkt über Scoop oder WinGet anhand der offiziellen Manifeste in packaging/ – inklusive ./data-Erhalt.',
+          'dl.pkgBullet1': 'Scoop-Manifest behält ./data bei und setzt portable.flag',
+          'dl.pkgBullet2': 'WinGet-1.6-Singleton-Portable-Manifest (Tarik-ys.QuickCap)',
+          'dl.pkgBullet3': 'Direkte v2.2.0 Portable- & Slim-ZIPs mit SHA256SUMS.txt',
+          'dl.pkgManifestBtn': 'Manifeste ansehen',
+          'dl.cmdScoop': 'Mit Scoop installieren (PowerShell)',
+          'dl.cmdWinget': 'Mit WinGet installieren (Windows-Paketmanager)',
+          'dl.sourceTitle': 'Aus Quellcode bauen & testen (.NET 8 SDK)',
+          'dl.sourceDesc': 'Repository klonen, offizielles FFmpeg laden, xUnit-Tests ausführen und Portable- oder Slim-Release-ZIP erzeugen.',
+          'dl.sourceBullet1': 'Plattformübergreifende Kompilierung aktiv (EnableWindowsTargeting=true)',
+          'dl.sourceBullet2': 'Automatisierte xUnit-Tests für Power-Tools, i18n-Parität & CLI',
+          'dl.sourceBullet3': 'Reproduzierbares Paketieren über scripts/publish-portable.ps1',
+          'dl.repoBtn': 'Quellcode auf GitHub',
+          'dl.cmdSourceClone': 'Klonen, FFmpeg laden & xUnit-Tests ausführen',
+          'dl.cmdSourcePublish': 'Portable- oder Slim-ZIP lokal erstellen',
+          'dl.copy': 'Kopieren',
+          'dl.copied': 'Kopiert!',
+          'footer.summary': 'Ultraleichter, GPU-beschleunigter Windows-Bildschirmrekorder, Instant-Replay-Puffer und Live-Annotation-Tool. 100 % Open Source ohne Telemetrie.',
+          'footer.communityCol': 'Community & Governance',
+          'footer.contributing': 'Mitwirkungsleitfaden',
+          'footer.translations': 'Übersetzungen (i18n)',
+          'footer.security': 'Sicherheitsrichtlinie (Keine Telemetrie)',
+          'footer.license': 'MIT-Lizenz',
+          'footer.projectCol': 'Projekt',
+          'footer.repo': 'GitHub-Repository',
+          'footer.releases': 'Releases & Prüfsummen',
+          'footer.changelog': 'Änderungsprotokoll',
+          'footer.issues': 'Issue-Tracker',
+          'footer.copyright': 'Copyright © 2026 Tarik-ys · Veröffentlicht unter der MIT-Lizenz.',
+          'footer.backTop': 'Nach oben ↑'
         }
       };
 
@@ -2546,6 +3562,18 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
               { label: 'Ses', val: 'Sistem + Mikrofon Çift İz' }
             ],
             stageTitle: 'EKRAN 1 · 1920x1080 · 60 FPS · DDA SIFIR-KOPYA'
+          },
+          de: {
+            tab: 'Vollbild',
+            badge: 'Videoaufnahme · MP4 / MKV',
+            title: 'Vollbild-Aufnahme',
+            desc: 'Erfasst den Hauptmonitor, den Bildschirm am Mauszeiger oder alle Monitore mit bis zu 240 FPS über Direct3D11 DDA Zero-Copy.',
+            specs: [
+              { label: 'Monitormodi', val: 'Primär, Cursor, Alle' },
+              { label: 'Bildrate', val: '15–240 FPS CFR' },
+              { label: 'Audio', val: 'System + Mikrofon Dual-Track' }
+            ],
+            stageTitle: 'BILDSCHIRM 1 · 1920x1080 · 60 FPS · DDA ZERO-COPY'
           }
         },
         {
@@ -2574,6 +3602,18 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
               { label: 'Kodlayıcılar', val: 'H.264 / HEVC / AV1' }
             ],
             stageTitle: 'SEÇİLİ ALAN · 1280x720 · HİZALANMIŞ'
+          },
+          de: {
+            tab: 'Bereichswahl',
+            badge: 'Videoaufnahme · Präzisionszuschnitt',
+            title: 'Bereichsaufnahme',
+            desc: 'Abgedunkeltes Auswahl-Overlay zum Aufziehen eines beliebigen Rechtecks mit Live-Pixelmaßen und automatischer gerader Ausrichtung für Hardware-Codecs.',
+            specs: [
+              { label: 'Ausrichtung', val: 'Auto Gerade Pixel (2px)' },
+              { label: 'HUD', val: 'Live-Größe & Timer' },
+              { label: 'Codecs', val: 'H.264 / HEVC / AV1' }
+            ],
+            stageTitle: 'GEWÄHLTER BEREICH · 1280x720 · AUSGERICHTET'
           }
         },
         {
@@ -2583,11 +3623,11 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
             tab: 'Single Window',
             badge: 'Video Capture · App-Focused',
             title: 'Single Window Recording',
-            desc: 'Pick any open application window via the Window Picker dialog. Supports automatic output subfolders organized by active application name.',
+            desc: 'Pick any open application window via the Window Picker dialog. Supports automatic output subfolders and {app} filename templates.',
             specs: [
               { label: 'Target', val: 'HWND Bounds Snap' },
               { label: 'Organization', val: 'Per-App Subfolders' },
-              { label: 'Post-Action', val: 'Quick Trim / Gallery' }
+              { label: 'Post-Action', val: 'Trim / Extract MP3' }
             ],
             stageTitle: 'WINDOW LOCK · IDE_MAIN.EXE · ORGANIZED BY APP'
           },
@@ -2595,13 +3635,25 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
             tab: 'Tek Pencere',
             badge: 'Video Kaydı · Uygulama Odaklı',
             title: 'Tek Pencere Kaydı',
-            desc: 'Pencere Seçici üzerinden herhangi bir açık uygulamayı hedefleyin. İsteğe bağlı olarak etkin uygulama adına göre otomatik alt klasör oluşturur.',
+            desc: 'Pencere Seçici üzerinden herhangi bir açık uygulamayı hedefleyin. Uygulama adına göre alt klasör ve {app} şablon belirtecini destekler.',
             specs: [
               { label: 'Hedef', val: 'HWND Pencere Sınırları' },
               { label: 'Düzenleme', val: 'Uygulamaya Göre Klasör' },
-              { label: 'Kayıt Sonrası', val: 'Hızlı Kırpma / Galeri' }
+              { label: 'Kayıt Sonrası', val: 'Kırpma / MP3 Ayıklama' }
             ],
             stageTitle: 'PENCERE KİLİDİ · IDE_MAIN.EXE · OTOMATİK KLASÖR'
+          },
+          de: {
+            tab: 'Einzelfenster',
+            badge: 'Videoaufnahme · App-Fokus',
+            title: 'Einzelfenster-Aufnahme',
+            desc: 'Wählen Sie ein beliebiges offenes Fenster über die Fensterauswahl. Unterstützt App-Unterordner und {app}-Vorlagen.',
+            specs: [
+              { label: 'Ziel', val: 'HWND-Fenstergrenzen' },
+              { label: 'Sortierung', val: 'App-Unterordner' },
+              { label: 'Nachbearbeitung', val: 'Schnitt / MP3-Export' }
+            ],
+            stageTitle: 'FENSTER-FOKUS · IDE_MAIN.EXE · APP-ORDNER'
           }
         },
         {
@@ -2630,6 +3682,18 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
               { label: 'Optimizasyon', val: 'FFmpeg Palettegen' }
             ],
             stageTitle: 'GIF ÇIKTISI · 15 FPS · 960px AZAMİ · PALETTEGEN'
+          },
+          de: {
+            tab: 'Schnell-GIF',
+            badge: 'Animiertes GIF · 2-Pass-Palette',
+            title: 'Schnell-GIF-Aufnahme',
+            desc: 'Bereich wählen und kompakte Endlos-GIFs mit konfigurierbaren GIF-FPS (5–30) und Maximalbreite (240–1920 px) via palettegen exportieren.',
+            specs: [
+              { label: 'GIF-FPS', val: '5–30 FPS (Standard 15)' },
+              { label: 'Max. Breite', val: '240–1920 px Skalierung' },
+              { label: 'Optimierung', val: 'FFmpeg Palettegen' }
+            ],
+            stageTitle: 'GIF-EXPORT · 15 FPS · 960px MAX · PALETTEGEN'
           }
         },
         {
@@ -2658,6 +3722,18 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
               { label: 'İş Akışı', val: 'Otomatik Kayıt + Araçlar' }
             ],
             stageTitle: 'PNG YAKALAMA · 1440x900 · KAYIPSIZ KAYDEDİLDİ'
+          },
+          de: {
+            tab: 'Screenshot PNG',
+            badge: 'Standbild · Verlustfreies PNG',
+            title: 'Bereichs-Screenshot (PNG)',
+            desc: 'Sofortiges verlustfreies PNG jedes markierten Bereichs – direkt im Zielordner gespeichert inklusive Zwischenablage und Benachrichtigung.',
+            specs: [
+              { label: 'Format', val: 'Verlustfreies 32-Bit-PNG' },
+              { label: 'Latenz', val: 'Unter 100 ms' },
+              { label: 'Workflow', val: 'Auto-Speichern + Tools' }
+            ],
+            stageTitle: 'PNG-AUFNAHME · 1440x900 · VERLUSTFREI GESICHERT'
           }
         },
         {
@@ -2671,7 +3747,7 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
             specs: [
               { label: 'Buffer Window', val: '10s to 300s (Default 30s)' },
               { label: 'Segment Size', val: '2s Rolling MKV/MP4' },
-              { label: 'Disk Guard', val: 'Auto-Overwrite Ring' }
+              { label: 'Disk Guard', val: 'Auto-Overwrite + Prune' }
             ],
             stageTitle: 'RING BUFFER · [SEG 12] [SEG 13] [SEG 14] [SEG 15] -> SAVE'
           },
@@ -2683,9 +3759,21 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
             specs: [
               { label: 'Tampon Süresi', val: '10–300 sn (Varsayılan 30 sn)' },
               { label: 'Segment Boyutu', val: '2 sn Dönen MKV/MP4' },
-              { label: 'Disk Koruması', val: 'Otomatik Üzerine Yazma' }
+              { label: 'Disk Koruması', val: 'Otomatik Üzerine Yazma + Kota' }
             ],
             stageTitle: 'HALKA ÖNBELLEK · [PARÇA 12] [13] [14] [15] -> KAYDET'
+          },
+          de: {
+            tab: 'Instant Replay',
+            badge: 'Ringpuffer · 10s–300s',
+            title: 'Instant-Replay-Ringpuffer',
+            desc: 'Hält im Hintergrund einen leichten 2-Sekunden-Ringpuffer aktiv. Mit Ctrl+Shift+B werden die letzten 10–300 Sekunden sofort gespeichert.',
+            specs: [
+              { label: 'Pufferfenster', val: '10s bis 300s (Standard 30s)' },
+              { label: 'Segmentgröße', val: '2s Rollierendes MKV/MP4' },
+              { label: 'Speicherschutz', val: 'Ring + Auto-Bereinigung' }
+            ],
+            stageTitle: 'RINGPUFFER · [SEG 12] [SEG 13] [SEG 14] [SEG 15] -> SICHERN'
           }
         },
         {
@@ -2714,6 +3802,18 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
               { label: 'Kayıt', val: 'Doğrudan Videoya İşlenir' }
             ],
             stageTitle: 'ÇİZİM KATMANI · KALEM + OK + VURGULAYICI'
+          },
+          de: {
+            tab: 'Live-Annotation',
+            badge: 'Echtzeit-Overlay · Zeichnen',
+            title: 'Live-Bildschirmanmerkung',
+            desc: 'Transparente Zeichenfläche mitten in der Aufnahme mit Stift, Textmarker, Pfeil, Rechteck, Farbauswahl, Rückgängig und Löschen.',
+            specs: [
+              { label: 'Werkzeuge', val: 'Stift, Marker, Pfeil, Kasten' },
+              { label: 'Steuerung', val: 'Rückgängig & Leeren' },
+              { label: 'Aufnahme', val: 'Direkt ins Video eingebrannt' }
+            ],
+            stageTitle: 'ZEICHENEBENE · STIFT + PFEIL + MARKER'
           }
         },
         {
@@ -2742,6 +3842,18 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
               { label: 'Etkileşim', val: '%100 Tıklama Geçirgen' }
             ],
             stageTitle: 'GİRİŞ KATMANI · [Ctrl + Shift + B] + TIKLAMA HALKASI'
+          },
+          de: {
+            tab: 'Tasteneinblendung',
+            badge: 'Echtzeit-Overlay · Eingabe-HUD',
+            title: 'Tasten- & Klick-Overlay',
+            desc: 'Durchklickbares DIB-Overlay zeigt gedrückte Tastenkombinationen als dunkle Badges samt animierten Links-/Rechts-/Mittelklick-Wellen.',
+            specs: [
+              { label: 'Anzeigedauer', val: '1,7s Sanftes Ausblenden' },
+              { label: 'Klick-Wellen', val: '450 ms Links / Rechts / Mitte' },
+              { label: 'Interaktion', val: '100 % Durchklickbar' }
+            ],
+            stageTitle: 'EINGABE-OVERLAY · [Ctrl + Shift + B] + KLICK-WELLE'
           }
         }
       ];
@@ -2754,7 +3866,9 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           enName: 'Full Screen Record (Start / Stop)',
           enDesc: 'Starts or stops full-display video capture using your active GPU/CPU encoder.',
           trName: 'Tam Ekran Kayıt (Başlat / Durdur)',
-          trDesc: 'Etkin GPU/CPU kodlayıcısıyla tam ekran video kaydını başlatır veya durdurur.'
+          trDesc: 'Etkin GPU/CPU kodlayıcısıyla tam ekran video kaydını başlatır veya durdurur.',
+          deName: 'Vollbild-Aufnahme (Start / Stopp)',
+          deDesc: 'Startet oder stoppt die Vollbild-Videoaufnahme mit Ihrem aktiven GPU/CPU-Encoder.'
         },
         {
           id: 'RegionRecord',
@@ -2763,7 +3877,9 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           enName: 'Region Select Recording',
           enDesc: 'Opens the drag-and-drop area selector for cropped video capture.',
           trName: 'Seçili Alan (Bölge) Kaydı',
-          trDesc: 'Belirli bir ekran alanını kırparak kaydetmek için bölge seçiciyi açar.'
+          trDesc: 'Belirli bir ekran alanını kırparak kaydetmek için bölge seçiciyi açar.',
+          deName: 'Bereichsaufnahme',
+          deDesc: 'Öffnet die Bereichsauswahl per Ziehen für zugeschnittene Videoaufnahmen.'
         },
         {
           id: 'WindowRecord',
@@ -2772,7 +3888,9 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           enName: 'Single Window Recording',
           enDesc: 'Opens the window picker to record a single target application window.',
           trName: 'Tek Pencere Kaydı',
-          trDesc: 'Tek bir uygulama penceresini kaydetmek için pencere seçiciyi açar.'
+          trDesc: 'Tek bir uygulama penceresini kaydetmek için pencere seçiciyi açar.',
+          deName: 'Einzelfenster-Aufnahme',
+          deDesc: 'Öffnet die Fensterauswahl zur Aufnahme eines einzelnen Anwendungsfensters.'
         },
         {
           id: 'QuickGifRecord',
@@ -2781,7 +3899,9 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           enName: 'Quick GIF Recording',
           enDesc: 'Captures a region and exports a palette-optimized animated GIF.',
           trName: 'Hızlı GIF Kaydı',
-          trDesc: 'Seçilen bölgeyi kaydeder ve palet optimizasyonlu GIF olarak dışa aktarır.'
+          trDesc: 'Seçilen bölgeyi kaydeder ve palet optimizasyonlu GIF olarak dışa aktarır.',
+          deName: 'Schnell-GIF-Aufnahme',
+          deDesc: 'Nimmt einen Bereich auf und exportiert ein palettenoptimiertes GIF.'
         },
         {
           id: 'RegionScreenshot',
@@ -2790,7 +3910,9 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           enName: 'Region Screenshot (PNG)',
           enDesc: 'Captures a lossless PNG screenshot of the selected screen area.',
           trName: 'Bölge Ekran Görüntüsü (PNG)',
-          trDesc: 'Seçili ekran bölgesinin kayıpsız PNG ekran görüntüsünü kaydeder.'
+          trDesc: 'Seçili ekran bölgesinin kayıpsız PNG ekran görüntüsünü kaydeder.',
+          deName: 'Bereichs-Screenshot (PNG)',
+          deDesc: 'Speichert einen verlustfreien PNG-Screenshot des gewählten Bildschirmbereichs.'
         },
         {
           id: 'SaveInstantReplay',
@@ -2799,7 +3921,9 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           enName: 'Save Instant Replay',
           enDesc: 'Flushes the rolling 10s–300s ring buffer into a permanent MP4/MKV clip.',
           trName: 'Anlık Tekrar Kaydet',
-          trDesc: 'Dönen 10–300 sn tampon belleğini kalıcı bir MP4/MKV videosuna kaydeder.'
+          trDesc: 'Dönen 10–300 sn tampon belleğini kalıcı bir MP4/MKV videosuna kaydeder.',
+          deName: 'Instant Replay sichern',
+          deDesc: 'Schreibt den rollierenden 10s–300s-Ringpuffer dauerhaft als MP4/MKV-Clip.'
         },
         {
           id: 'PauseResume',
@@ -2808,7 +3932,9 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           enName: 'Pause / Resume Recording',
           enDesc: 'Pauses or resumes the active recording stream cleanly.',
           trName: 'Duraklat / Devam Et',
-          trDesc: 'Etkin kayıt akışını kesintisiz olarak duraklatır veya devam ettirir.'
+          trDesc: 'Etkin kayıt akışını kesintisiz olarak duraklatır veya devam ettirir.',
+          deName: 'Aufnahme pausieren / fortsetzen',
+          deDesc: 'Pausiert den aktiven Aufnahmestream nahtlos oder setzt ihn fort.'
         },
         {
           id: 'ToggleMicMute',
@@ -2817,7 +3943,9 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           enName: 'Mute / Unmute Microphone',
           enDesc: 'Toggles live microphone input mute while keeping system audio intact.',
           trName: 'Mikrofon Sustur / Aç',
-          trDesc: 'Sistem sesini etkilemeden canlı mikrofon girişini susturur veya açar.'
+          trDesc: 'Sistem sesini etkilemeden canlı mikrofon girişini susturur veya açar.',
+          deName: 'Mikrofon stummschalten / aktivieren',
+          deDesc: 'Schaltet das Mikrofon live stumm, während Systemaudio weiterläuft.'
         },
         {
           id: 'ToggleAnnotation',
@@ -2826,7 +3954,9 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           enName: 'Live Screen Annotation',
           enDesc: 'Toggles the transparent pen, highlighter, arrow, and rectangle overlay.',
           trName: 'Canlı Ekran Çizimi',
-          trDesc: 'Saydam kalem, vurgulayıcı, ok ve dikdörtgen çizim katmanını açar/kapatır.'
+          trDesc: 'Saydam kalem, vurgulayıcı, ok ve dikdörtgen çizim katmanını açar/kapatır.',
+          deName: 'Live-Bildschirmanmerkung',
+          deDesc: 'Schaltet die Zeichenfläche mit Stift, Marker, Pfeil und Rechteck um.'
         },
         {
           id: 'ToggleKeystrokeOverlay',
@@ -2835,7 +3965,9 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           enName: 'Keystroke & Click Overlay',
           enDesc: 'Toggles floating keycap badges and left/right/middle click ripples.',
           trName: 'Tuş & Tıklama Göstergesi',
-          trDesc: 'Gerçek zamanlı tuş rozetlerini ve fare tıklama halkalarını açar/kapatır.'
+          trDesc: 'Gerçek zamanlı tuş rozetlerini ve fare tıklama halkalarını açar/kapatır.',
+          deName: 'Tasten- & Klick-Overlay',
+          deDesc: 'Schaltet schwebende Tasten-Badges und Mausklick-Wellen um.'
         }
       ];
 
@@ -2845,6 +3977,29 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
         '60 FPS · QSV',
         '60 FPS · libx264'
       ];
+
+      var DEFAULT_TEMPLATE = 'QuickCap_{date}_{time}_{mode}';
+      var WINDOWS_RESERVED_RE = /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i;
+
+      var RES_FACTORS = {
+        '1080p': 1.0,
+        '1440p': 1.65,
+        '4k': 3.1
+      };
+
+      var FPS_FACTORS = {
+        '30': 0.62,
+        '60': 1.0,
+        '120': 1.65
+      };
+
+      var CODEC_BASE_MBPS = {
+        nvenc_h264: 12.0,
+        amf_h264: 13.0,
+        qsv_h264: 12.5,
+        hevc: 8.0,
+        x264: 10.5
+      };
 
       var state = {
         lang: 'en',
@@ -2856,13 +4011,17 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
         hudDrawActive: false,
         hudKeysActive: false,
         hudSeconds: 14,
-        encoderIndex: 0
+        encoderIndex: 0,
+        estRes: '1080p',
+        estFps: '60',
+        estCodec: 'nvenc_h264',
+        estDurationIdx: 1
       };
 
       var el = {
-        langToggle: document.getElementById('langToggle'),
         langPillEn: document.getElementById('langPillEn'),
         langPillTr: document.getElementById('langPillTr'),
+        langPillDe: document.getElementById('langPillDe'),
         mobileMenuBtn: document.getElementById('mobileMenuBtn'),
         mobileDrawer: document.getElementById('mobileDrawer'),
         heroBuildBtn: document.getElementById('heroBuildBtn'),
@@ -2894,6 +4053,24 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
         modeShortcutPill: document.getElementById('modeShortcutPill'),
         modeStage: document.getElementById('modeStage'),
         modeSpecs: document.getElementById('modeSpecs'),
+        tplInput: document.getElementById('tplInput'),
+        tplResetBtn: document.getElementById('tplResetBtn'),
+        tplModeSelect: document.getElementById('tplModeSelect'),
+        tplAppInput: document.getElementById('tplAppInput'),
+        tplFpsSelect: document.getElementById('tplFpsSelect'),
+        tplEncoderSelect: document.getElementById('tplEncoderSelect'),
+        tplSubfolderCheck: document.getElementById('tplSubfolderCheck'),
+        tplPreviewPath: document.getElementById('tplPreviewPath'),
+        tplGuardStatus: document.getElementById('tplGuardStatus'),
+        estDurationSlider: document.getElementById('estDurationSlider'),
+        estDurationReadout: document.getElementById('estDurationReadout'),
+        estMbPerMin: document.getElementById('estMbPerMin'),
+        estBitrateMbps: document.getElementById('estBitrateMbps'),
+        estTotalSize: document.getElementById('estTotalSize'),
+        estTotalDurationSub: document.getElementById('estTotalDurationSub'),
+        estReplayFootprint: document.getElementById('estReplayFootprint'),
+        estDiscordBadge: document.getElementById('estDiscordBadge'),
+        estDiscordHint: document.getElementById('estDiscordHint'),
         hotkeySearch: document.getElementById('hotkeySearch'),
         hotkeyClearBtn: document.getElementById('hotkeyClearBtn'),
         hotkeyGrid: document.getElementById('hotkeyGrid'),
@@ -2926,6 +4103,223 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
         return frag;
       }
 
+      // FilenameTemplateService.SanitizeSegment mirror
+      function sanitizeCore(raw) {
+        if (raw === null || raw === undefined) {
+          return '';
+        }
+        var str = String(raw);
+        if (!str.trim()) {
+          return '';
+        }
+        var cleaned = str.replace(/[<>:"/\\|?*\x00-\x1F]/g, '');
+        while (cleaned.indexOf('..') !== -1) {
+          cleaned = cleaned.replace(/\.\./g, '');
+        }
+        cleaned = cleaned.replace(/^[\s.]+|[\s.]+$/g, '');
+        return cleaned;
+      }
+
+      function guardReservedWindowsName(value) {
+        var dotIdx = value.indexOf('.');
+        var basePart = dotIdx >= 0 ? value.substring(0, dotIdx) : value;
+        if (WINDOWS_RESERVED_RE.test(value) || WINDOWS_RESERVED_RE.test(basePart)) {
+          return '_' + value;
+        }
+        return value;
+      }
+
+      function sanitizeSegment(raw, fallback) {
+        var fb = fallback || 'clip';
+        var cleaned = sanitizeCore(raw);
+        if (!cleaned) {
+          cleaned = sanitizeCore(fb);
+        }
+        if (!cleaned) {
+          cleaned = 'clip';
+        }
+        return guardReservedWindowsName(cleaned);
+      }
+
+      function getModeExtension(mode) {
+        if (mode === 'gif') {
+          return '.gif';
+        }
+        if (mode === 'screenshot') {
+          return '.png';
+        }
+        return '.mp4';
+      }
+
+      function renderTemplateBuilder() {
+        var rawTemplate = el.tplInput.value;
+        var effectiveTemplate = rawTemplate && rawTemplate.trim() ? rawTemplate : DEFAULT_TEMPLATE;
+        var dateText = '2026-12-17';
+        var timeText = '19-42-10';
+        var dateTimeText = '2026-12-17_19-42-10';
+
+        var modeRaw = el.tplModeSelect.value || 'replay';
+        var appRaw = el.tplAppInput.value;
+        var fpsRaw = Math.max(1, parseInt(el.tplFpsSelect.value, 10) || 60);
+        var encoderRaw = el.tplEncoderSelect.value || 'nvenc';
+
+        var safeMode = sanitizeSegment(modeRaw, 'clip');
+        var safeApp = sanitizeSegment(appRaw, 'desktop');
+        var safeFps = String(fpsRaw);
+        var safeEncoder = sanitizeSegment(encoderRaw, 'auto');
+
+        var expanded = effectiveTemplate.replace(/\{(date|time|datetime|mode|app|fps|encoder)\}/gi, function (_, tok) {
+          var key = tok.toLowerCase();
+          if (key === 'date') { return dateText; }
+          if (key === 'time') { return timeText; }
+          if (key === 'datetime') { return dateTimeText; }
+          if (key === 'mode') { return safeMode; }
+          if (key === 'app') { return safeApp; }
+          if (key === 'fps') { return safeFps; }
+          if (key === 'encoder') { return safeEncoder; }
+          return '';
+        });
+
+        var defaultFallback = 'QuickCap_' + dateText + '_' + timeText + '_' + safeMode;
+        var stem = sanitizeSegment(expanded, defaultFallback);
+        var ext = getModeExtension(modeRaw);
+
+        var dir = 'C:\\Users\\You\\Videos\\QuickCap';
+        if (el.tplSubfolderCheck.checked && appRaw.trim()) {
+          dir += '\\' + safeApp;
+        }
+        el.tplPreviewPath.textContent = dir + '\\' + stem + ext;
+
+        var rawAppTrimmed = (appRaw || '').trim();
+        var rawStemTrimmed = expanded.trim();
+        var appChanged = rawAppTrimmed !== '' && rawAppTrimmed !== safeApp;
+        var stemChanged = rawStemTrimmed !== '' && rawStemTrimmed !== stem;
+        var usedFallback = !rawTemplate.trim() || !sanitizeCore(expanded);
+
+        if (usedFallback) {
+          el.tplGuardStatus.className = 'sanitizer-pill is-guarded';
+          el.tplGuardStatus.textContent = t('tpl.guardFallback');
+        } else if (appChanged || stemChanged) {
+          var details = [];
+          if (appChanged) {
+            details.push(rawAppTrimmed + ' -> ' + safeApp);
+          }
+          if (stemChanged && !appChanged) {
+            details.push(rawStemTrimmed + ' -> ' + stem);
+          }
+          el.tplGuardStatus.className = 'sanitizer-pill is-guarded';
+          el.tplGuardStatus.textContent = t('tpl.guardNeutralized') + (details.length ? ' (' + details.join(', ') + ')' : '');
+        } else {
+          el.tplGuardStatus.className = 'sanitizer-pill is-clean';
+          el.tplGuardStatus.textContent = t('tpl.guardClean');
+        }
+
+        var presetBtns = document.querySelectorAll('[data-app-preset]');
+        for (var i = 0; i < presetBtns.length; i++) {
+          presetBtns[i].classList.toggle('is-active', presetBtns[i].getAttribute('data-app-preset') === appRaw);
+        }
+      }
+
+      var tplCursorReady = false;
+
+      function insertTemplateToken(token) {
+        var input = el.tplInput;
+        var val = input.value;
+        var start = tplCursorReady && typeof input.selectionStart === 'number' ? input.selectionStart : val.length;
+        var end = tplCursorReady && typeof input.selectionEnd === 'number' ? input.selectionEnd : val.length;
+        var before = val.slice(0, start);
+        var after = val.slice(end);
+        var needsLeadingUnderscore = before.length > 0 && !/[_-]$/.test(before);
+        var needsTrailingUnderscore = after.length > 0 && !/^[_-]/.test(after);
+        var insertStr = (needsLeadingUnderscore ? '_' : '') + token + (needsTrailingUnderscore ? '_' : '');
+        input.value = before + insertStr + after;
+        var nextPos = before.length + insertStr.length;
+        tplCursorReady = true;
+        input.focus();
+        if (typeof input.setSelectionRange === 'function') {
+          input.setSelectionRange(nextPos, nextPos);
+        }
+        renderTemplateBuilder();
+      }
+
+      function sliderIndexToSeconds(idx) {
+        var clamped = Math.max(0, Math.min(69, parseInt(idx, 10) || 0));
+        if (clamped <= 10) {
+          return 10 + clamped * 5;
+        }
+        return (clamped - 9) * 60;
+      }
+
+      function formatDurationText(seconds) {
+        if (seconds < 60) {
+          return seconds + ' ' + t('est.secUnit');
+        }
+        var mins = Math.round(seconds / 60);
+        return mins + ' ' + t('est.minUnit');
+      }
+
+      function formatSizeMb(mb) {
+        if (mb >= 1024) {
+          return (mb / 1024).toFixed(2) + ' GB';
+        }
+        return mb.toFixed(1) + ' MB';
+      }
+
+      function renderEstimator() {
+        var baseMbps = CODEC_BASE_MBPS[state.estCodec] || 12.0;
+        var resFactor = RES_FACTORS[state.estRes] || 1.0;
+        var fpsFactor = FPS_FACTORS[state.estFps] || 1.0;
+        var audioMbps = 0.192;
+        var totalMbps = baseMbps * resFactor * fpsFactor + audioMbps;
+        var mbPerMin = (totalMbps * 60) / 8;
+
+        var seconds = sliderIndexToSeconds(state.estDurationIdx);
+        var totalMb = mbPerMin * (seconds / 60);
+        var replay3mMb = mbPerMin * 3;
+        var durLabel = formatDurationText(seconds);
+
+        el.estDurationReadout.textContent = durLabel;
+        el.estDurationSlider.setAttribute('aria-valuetext', durLabel);
+        el.estMbPerMin.textContent = mbPerMin.toFixed(1) + ' MB/min';
+        el.estBitrateMbps.textContent = t('est.bitrateSub').replace('{mbps}', totalMbps.toFixed(1));
+        el.estTotalSize.textContent = formatSizeMb(totalMb);
+        el.estTotalDurationSub.textContent = t('est.clipSub').replace('{duration}', durLabel);
+        el.estReplayFootprint.textContent = formatSizeMb(replay3mMb);
+
+        el.estDiscordBadge.className = 'discord-badge';
+        if (totalMb <= 10) {
+          el.estDiscordBadge.classList.add('is-fit-10');
+          el.estDiscordBadge.textContent = '✓ ' + t('est.badge10');
+          el.estDiscordHint.textContent = t('est.hint10');
+        } else if (totalMb <= 25) {
+          el.estDiscordBadge.classList.add('is-fit-25');
+          el.estDiscordBadge.textContent = '✓ ' + t('est.badge25');
+          el.estDiscordHint.textContent = t('est.hint25');
+        } else {
+          el.estDiscordBadge.classList.add('is-compress');
+          el.estDiscordBadge.textContent = '⚡ ' + t('est.badgeCompress');
+          el.estDiscordHint.textContent = t('est.hintCompress');
+        }
+
+        var resBtns = document.querySelectorAll('[data-est-res]');
+        for (var r = 0; r < resBtns.length; r++) {
+          resBtns[r].setAttribute('aria-pressed', resBtns[r].getAttribute('data-est-res') === state.estRes ? 'true' : 'false');
+        }
+        var fpsBtns = document.querySelectorAll('[data-est-fps]');
+        for (var f = 0; f < fpsBtns.length; f++) {
+          fpsBtns[f].setAttribute('aria-pressed', fpsBtns[f].getAttribute('data-est-fps') === state.estFps ? 'true' : 'false');
+        }
+        var codecBtns = document.querySelectorAll('[data-est-codec]');
+        for (var c = 0; c < codecBtns.length; c++) {
+          codecBtns[c].setAttribute('aria-pressed', codecBtns[c].getAttribute('data-est-codec') === state.estCodec ? 'true' : 'false');
+        }
+        var durPresetBtns = document.querySelectorAll('[data-duration-idx]');
+        for (var d = 0; d < durPresetBtns.length; d++) {
+          var presetVal = parseInt(durPresetBtns[d].getAttribute('data-duration-idx'), 10);
+          durPresetBtns[d].classList.toggle('is-active', presetVal === state.estDurationIdx);
+        }
+      }
+
       function buildStageSvg(modeId, stageTitle) {
         var ns = 'http://www.w3.org/2000/svg';
         var svg = document.createElementNS(ns, 'svg');
@@ -2945,10 +4339,7 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           return node;
         }
 
-        // Base Desktop Canvas
         addEl(svg, 'rect', { x: 16, y: 12, width: 608, height: 186, rx: 12, fill: '#0b1120', stroke: '#1e293b', 'stroke-width': 1.5 });
-
-        // Top Stage Label Strip
         addEl(svg, 'rect', { x: 28, y: 24, width: 584, height: 24, rx: 6, fill: '#111a2e' });
         addEl(svg, 'circle', { cx: 42, cy: 36, r: 4, fill: modeId === 'replay' ? '#38bdf8' : '#10b981' });
         var titleText = addEl(svg, 'text', {
@@ -3035,7 +4426,6 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           addEl(svg, 'line', { x1: 430, y1: 146, x2: 515, y2: 92, stroke: '#f59e0b', 'stroke-width': 4, 'stroke-linecap': 'round' });
           addEl(svg, 'polygon', { points: '524,86 504,88 514,104', fill: '#f59e0b' });
         } else {
-          // keystroke overlay
           addEl(svg, 'rect', { x: 112, y: 112, width: 76, height: 42, rx: 9, fill: '#172033', stroke: '#22d3ee', 'stroke-width': 2 });
           addEl(svg, 'rect', { x: 202, y: 112, width: 88, height: 42, rx: 9, fill: '#172033', stroke: '#22d3ee', 'stroke-width': 2 });
           addEl(svg, 'rect', { x: 304, y: 112, width: 56, height: 42, rx: 9, fill: '#172033', stroke: '#10b981', 'stroke-width': 2 });
@@ -3132,13 +4522,14 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
           if (cat !== 'all' && hk.cat !== cat) {
             continue;
           }
-          var name = state.lang === 'tr' ? hk.trName : hk.enName;
-          var desc = state.lang === 'tr' ? hk.trDesc : hk.enDesc;
+          var name = state.lang === 'tr' ? hk.trName : (state.lang === 'de' ? hk.deName : hk.enName);
+          var desc = state.lang === 'tr' ? hk.trDesc : (state.lang === 'de' ? hk.deDesc : hk.enDesc);
           var combo = hk.keys.join('+').toLowerCase();
           var comboSpaced = hk.keys.join(' ').toLowerCase();
           var haystack = (
             hk.enName + ' ' + hk.enDesc + ' ' +
             hk.trName + ' ' + hk.trDesc + ' ' +
+            hk.deName + ' ' + hk.deDesc + ' ' +
             combo + ' ' + comboSpaced
           ).toLowerCase();
 
@@ -3279,13 +4670,20 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
       }
 
       function applyLanguage(lang) {
-        state.lang = lang === 'tr' ? 'tr' : 'en';
+        state.lang = (lang === 'tr' || lang === 'de') ? lang : 'en';
         document.documentElement.lang = state.lang;
         document.title = t('pageTitle');
 
-        el.langPillEn.classList.toggle('is-active', state.lang === 'en');
-        el.langPillTr.classList.toggle('is-active', state.lang === 'tr');
-        el.langToggle.setAttribute('aria-pressed', state.lang === 'tr' ? 'true' : 'false');
+        var pills = [
+          { node: el.langPillEn, code: 'en' },
+          { node: el.langPillTr, code: 'tr' },
+          { node: el.langPillDe, code: 'de' }
+        ];
+        for (var p = 0; p < pills.length; p++) {
+          var active = state.lang === pills[p].code;
+          pills[p].node.classList.toggle('is-active', active);
+          pills[p].node.setAttribute('aria-pressed', active ? 'true' : 'false');
+        }
 
         var nodes = document.querySelectorAll('[data-i18n]');
         for (var i = 0; i < nodes.length; i++) {
@@ -3299,6 +4697,8 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
         renderHud();
         renderModesTabs();
         renderModePreview();
+        renderTemplateBuilder();
+        renderEstimator();
         renderHotkeys();
       }
 
@@ -3307,6 +4707,7 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
         var panels = {
           portable: document.getElementById('dlPanelPortable'),
           slim: document.getElementById('dlPanelSlim'),
+          packages: document.getElementById('dlPanelPackages'),
           source: document.getElementById('dlPanelSource')
         };
 
@@ -3363,10 +4764,18 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
         }
       }
 
-      // Event Wiring
-      el.langToggle.addEventListener('click', function () {
-        applyLanguage(state.lang === 'en' ? 'tr' : 'en');
-      });
+      // Event Wiring: Language Switcher
+      var langBtns = document.querySelectorAll('[data-lang]');
+      for (var lb = 0; lb < langBtns.length; lb++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            var code = btn.getAttribute('data-lang');
+            if (code) {
+              applyLanguage(code);
+            }
+          });
+        })(langBtns[lb]);
+      }
 
       el.mobileMenuBtn.addEventListener('click', function () {
         var open = el.mobileDrawer.classList.toggle('is-open');
@@ -3385,6 +4794,7 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
         activateDownloadTab('source');
       });
 
+      // HUD Simulator Events
       el.hudPauseBtn.addEventListener('click', function () {
         state.hudPaused = !state.hudPaused;
         renderHud();
@@ -3429,6 +4839,103 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
         }, 3200);
       });
 
+      // Filename Template Builder Events
+      el.tplInput.addEventListener('focus', function () { tplCursorReady = true; });
+      el.tplInput.addEventListener('click', function () { tplCursorReady = true; });
+      el.tplInput.addEventListener('keyup', function () { tplCursorReady = true; });
+      el.tplInput.addEventListener('input', renderTemplateBuilder);
+      el.tplModeSelect.addEventListener('change', renderTemplateBuilder);
+      el.tplAppInput.addEventListener('input', renderTemplateBuilder);
+      el.tplFpsSelect.addEventListener('change', renderTemplateBuilder);
+      el.tplEncoderSelect.addEventListener('change', renderTemplateBuilder);
+      el.tplSubfolderCheck.addEventListener('change', renderTemplateBuilder);
+
+      el.tplResetBtn.addEventListener('click', function () {
+        el.tplInput.value = DEFAULT_TEMPLATE;
+        el.tplModeSelect.value = 'replay';
+        el.tplAppInput.value = 'vscode';
+        el.tplFpsSelect.value = '60';
+        el.tplEncoderSelect.value = 'nvenc';
+        el.tplSubfolderCheck.checked = false;
+        tplCursorReady = false;
+        renderTemplateBuilder();
+      });
+
+      var tokenBtns = document.querySelectorAll('[data-token]');
+      for (var tb = 0; tb < tokenBtns.length; tb++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            var token = btn.getAttribute('data-token');
+            if (token) {
+              insertTemplateToken(token);
+            }
+          });
+        })(tokenBtns[tb]);
+      }
+
+      var appPresetBtns = document.querySelectorAll('[data-app-preset]');
+      for (var ap = 0; ap < appPresetBtns.length; ap++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            var appVal = btn.getAttribute('data-app-preset') || '';
+            el.tplAppInput.value = appVal;
+            if (btn.getAttribute('data-insert-app') === 'true' && el.tplInput.value.toLowerCase().indexOf('{app}') === -1) {
+              insertTemplateToken('{app}');
+            } else {
+              renderTemplateBuilder();
+            }
+          });
+        })(appPresetBtns[ap]);
+      }
+
+      // Bitrate & Storage Estimator Events
+      var resBtns = document.querySelectorAll('[data-est-res]');
+      for (var rb = 0; rb < resBtns.length; rb++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            state.estRes = btn.getAttribute('data-est-res') || '1080p';
+            renderEstimator();
+          });
+        })(resBtns[rb]);
+      }
+
+      var fpsBtns = document.querySelectorAll('[data-est-fps]');
+      for (var fb = 0; fb < fpsBtns.length; fb++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            state.estFps = btn.getAttribute('data-est-fps') || '60';
+            renderEstimator();
+          });
+        })(fpsBtns[fb]);
+      }
+
+      var codecBtns = document.querySelectorAll('[data-est-codec]');
+      for (var cb = 0; cb < codecBtns.length; cb++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            state.estCodec = btn.getAttribute('data-est-codec') || 'nvenc_h264';
+            renderEstimator();
+          });
+        })(codecBtns[cb]);
+      }
+
+      el.estDurationSlider.addEventListener('input', function () {
+        state.estDurationIdx = parseInt(el.estDurationSlider.value, 10) || 0;
+        renderEstimator();
+      });
+
+      var durPresetBtns = document.querySelectorAll('[data-duration-idx]');
+      for (var dp = 0; dp < durPresetBtns.length; dp++) {
+        (function (btn) {
+          btn.addEventListener('click', function () {
+            state.estDurationIdx = parseInt(btn.getAttribute('data-duration-idx'), 10) || 0;
+            el.estDurationSlider.value = String(state.estDurationIdx);
+            renderEstimator();
+          });
+        })(durPresetBtns[dp]);
+      }
+
+      // Hotkey Explorer Events
       el.hotkeySearch.addEventListener('input', function () {
         state.hotkeyQuery = el.hotkeySearch.value;
         el.hotkeyClearBtn.classList.toggle('is-visible', state.hotkeyQuery.length > 0);
@@ -3468,6 +4975,7 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version v2.1.0</code></pre>
         })(catPills[c]);
       }
 
+      // Download Tabs & Copy Buttons
       var dlTabs = document.querySelectorAll('[data-dl-tab]');
       for (var k = 0; k < dlTabs.length; k++) {
         (function (tab) {

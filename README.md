@@ -7,13 +7,14 @@
 **Ultra-lightweight, GPU-accelerated Windows screen recorder, Instant Replay buffer, and live annotation tool.**
 
 [![CI](https://github.com/Tarik-ys/QuickCap/actions/workflows/ci.yml/badge.svg)](https://github.com/Tarik-ys/QuickCap/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Tarik-ys/QuickCap?display_name=tag&sort=semver)](https://github.com/Tarik-ys/QuickCap/releases)
+[![Release v2.2.0](https://img.shields.io/badge/Release-v2.2.0-22d3ee)](https://github.com/Tarik-ys/QuickCap/releases/tag/v2.2.0)
+[![Languages: EN | TR | DE](https://img.shields.io/badge/Languages-EN%20%7C%20TR%20%7C%20DE-3b82f6)](#localization--contributing)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](./LICENSE)
 [![.NET 8](https://img.shields.io/badge/.NET-8.0%20Windows%20x64-512BD4)](https://dotnet.microsoft.com/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6)](https://github.com/Tarik-ys/QuickCap)
-[![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero%20%2F%20100%25%20Offline-0ea5e9)](./SECURITY.md)
+[![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero%20%2F%20Opt--In%20Only-0ea5e9)](./SECURITY.md)
 
-[Interactive Website](https://tarik-ys.github.io/QuickCap/) · [Download Releases](https://github.com/Tarik-ys/QuickCap/releases) · [Report a Bug](https://github.com/Tarik-ys/QuickCap/issues/new?template=bug_report.yml) · [Contribute Translations](https://github.com/Tarik-ys/QuickCap/issues/new?template=translation_contribution.yml)
+[Interactive Website](https://tarik-ys.github.io/QuickCap/) · [Download v2.2.0](https://github.com/Tarik-ys/QuickCap/releases/tag/v2.2.0) · [Changelog](./CHANGELOG.md) · [Report a Bug](https://github.com/Tarik-ys/QuickCap/issues/new?template=bug_report.yml) · [Contribute Translations](https://github.com/Tarik-ys/QuickCap/issues/new?template=translation_contribution.yml)
 
 </div>
 
@@ -29,15 +30,23 @@ Most desktop recorders ship an entire Chromium runtime, web UI framework, or hea
 
 | Recorder | Idle Tray RAM | Slim App Footprint | GPU Zero-Copy (`ddagrab`) | Telemetry / Accounts |
 | --- | --- | --- | --- | --- |
-| **QuickCap** | **~20–30 MB** | **~2 MB** (Slim) | **Yes** (NVENC / AMF / QSV) | **Zero (100% Offline)** |
+| **QuickCap v2.2.0** | **~20–30 MB** | **~2 MB** (Slim) | **Yes** (NVENC / AMF / QSV) | **Zero (Opt-In Update Check Only)** |
 | OBS Studio | ~180–350 MB | ~130+ MB installed | Yes (Heavy scene graph) | Optional crash/update checks |
 | Electron-based Recorders | ~250–600+ MB | ~150–300 MB | Rarely (Chromium overhead) | Often requires login/cloud sync |
 
 > Measure your own system's exact footprint anytime with `pwsh -File scripts/benchmark-footprint.ps1`.
 
+### Interactive Website & Web Tools
+
+Visit the self-contained QuickCap website at **[https://tarik-ys.github.io/QuickCap/](https://tarik-ys.github.io/QuickCap/)**, featuring:
+- **Live 3-Language Switcher (`EN` / `TR` / `DE`)** across all documentation and interactive widgets
+- **Interactive Filename Template Builder** with clickable tokens and live Windows path sanitization preview
+- **Interactive Bitrate & Storage Estimator** for 1080p/1440p/4K, FPS, codec, Instant Replay ring size, and Discord 10 MB / 25 MB fit calculation
+- **Copy-Ready Install Commands** for Scoop, WinGet, Portable ZIP, Slim ZIP, and Source Builds
+
 ---
 
-## Key Features
+## Key Features & v2.2.0 Power Tools
 
 - **5 Capture Modes + Instant Replay**:
   - **Full Screen Recording** (`Ctrl+Shift+R`): Primary, active-cursor, or virtual-desktop multi-monitor capture up to 240 FPS.
@@ -49,17 +58,25 @@ Most desktop recorders ship an entire Chromium runtime, web UI framework, or hea
 - **Automatic Hardware Encoder Detection**:
   - Probes and caches available encoders across **NVIDIA NVENC** (`h264_nvenc`, `hevc_nvenc`, `av1_nvenc`), **AMD AMF** (`h264_amf`, `hevc_amf`, `av1_amf`), **Intel QuickSync** (`h264_qsv`, `hevc_qsv`, `av1_qsv`), and CPU fallback (`libx264`, `libx265`).
   - Automatic capture backend fallback order: `DdaZeroCopy` → `DdaSoftware` → `GdiGrab`.
+- **Customizable Filename Templates (`FilenameTemplateService`)**:
+  - Configure output naming via `QuickCap_{date}_{time}_{mode}` or tokens `{date}`, `{time}`, `{datetime}`, `{mode}`, `{app}`, `{fps}`, and `{encoder}`.
+  - Automatically neutralizes invalid filename characters, path traversal (`..`), and Windows reserved device names (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`), with collision-safe `_2` / `_3` numbering.
+- **Storage Auto-Prune & Quota Guard (`StorageMaintenanceService`)**:
+  - Live media file count and folder size badge right inside **Recordings Gallery**.
+  - Optional `MaxStorageMb` quota with **Auto-Cleanup Old Recordings** pruning oldest captures first while protecting active and newly saved files.
+- **Opt-In Zero-Telemetry Update Checker (`UpdateCheckService`)**:
+  - **Check for Updates...** in the tray menu checks GitHub Releases only when explicitly clicked — issuing a single read-only `GET` to the public GitHub Releases API with zero background polling or tracking.
 - **Dual-Track Audio & Mic Noise Gate**:
   - Simultaneous **WASAPI system loopback** and **microphone** capture via NAudio.
   - Independent gain controls (`0%`–`200%`), configurable **Microphone Noise Gate** (`-60` to `-15 dB`), optional **Multi-Track Audio**, and instant mute toggle (`Ctrl+Shift+M`).
 - **Live Screen Drawing & Keystroke Overlays**:
-  - **Live Annotation Overlay** (`Ctrl+Shift+D`): Draw freehand strokes, arrows, highlights, and shapes directly over your screen during recording with undo support.
+  - **Live Annotation Overlay** (`Ctrl+Shift+D`): Draw freehand strokes, arrows, highlights, rectangles, and text directly over your screen during recording with undo/clear support.
   - **Keystroke & Click Overlay** (`Ctrl+Shift+K`): Displays pressed shortcuts and animated mouse-click ripples for tutorials and bug demos.
 - **Post-Capture Quick Tools & Gallery**:
-  - Frame-accurate **Trim** (lossless stream copy or re-encode), **Compression Presets** (`Discord 8 MB`, `Discord 25 MB`, `Web / WhatsApp 720p`, `High Efficiency`), **MP4-to-GIF** export, and a built-in **Recordings Gallery**.
-- **True Portable Mode & Bilingual UI**:
-  - Run from a USB drive via `--portable`, `portable.flag`, or colocated `settings.json` / `data\settings.json`.
-  - Built-in **English (`en`)** and **Turkish (`tr`)** localization (`auto` OS detection or explicit `--lang`).
+  - Frame-accurate **Trim** (lossless stream copy or re-encode), **Compression Presets** (`Discord 8 MB`, **`Discord 10 MB`**, `Discord 25 MB`, `Web / WhatsApp 720p`, `High Efficiency`), one-click **Extract Audio (MP3)**, **MP4-to-GIF** export, and a localized **Recordings Gallery**.
+- **True Portable Mode & Full EN / TR / DE Localization**:
+  - Run from a USB drive or Scoop via `--portable`, `portable.flag`, or colocated `settings.json` / `data\settings.json`.
+  - 100% localized UI across all dialogs, overlays, HUD tooltips, gallery, post-capture tools, and tray menus in **English (`en`)**, **Turkish (`tr`)**, and **German (`de`)** (`auto` OS culture detection or explicit `--lang`).
 
 ---
 
@@ -67,13 +84,19 @@ Most desktop recorders ship an entire Chromium runtime, web UI framework, or hea
 
 ```mermaid
 flowchart LR
-    A["WinForms Tray / Global Hotkeys"] --> B["RecordingEngine / InstantReplayService"]
+    A["WinForms Tray & Global Hotkeys"] --> B["RecordingEngine / InstantReplayService"]
     A --> O["Live Overlays (Annotation & Keystrokes)"]
+    A --> U["UpdateCheckService (Opt-In GitHub API)"]
+    B --> T["FilenameTemplateService"]
     B --> C["EncoderDetector (NVENC / AMF / QSV / x264)"]
     B --> D["AudioCaptureService (NAudio WASAPI + Noise Gate)"]
     C --> E["FFmpeg Pipeline (ddagrab / gdigrab -> MP4 / MKV / GIF)"]
     D --> E
-    E --> F["Post-Capture Quick Tools & Recordings Gallery"]
+    E --> F["PostCaptureForm (Trim / Discord 10 MB / MP3 / GIF)"]
+    E --> G["RecordingsGalleryForm & StorageMaintenanceService"]
+    L["LocalizationService (EN / TR / DE)"] --> A
+    L --> F
+    L --> G
 ```
 
 ---
@@ -103,34 +126,55 @@ QuickCap supports scriptable CLI switches for diagnostics, portable launches, an
 
 | Flag | Description |
 | --- | --- |
-| `--version`, `-v` | Print QuickCap version and exit cleanly (`0`). |
+| `--version`, `-v` | Print QuickCap version (`QuickCap 2.2.0`) and exit cleanly (`0`). |
 | `--help`, `-h` | Print CLI usage instructions and available flags, then exit (`0`). |
 | `--portable` | Force portable mode (`./data/settings.json`), ignoring `%APPDATA%`. |
-| `--diagnostics` | Emit structured JSON diagnostics (version, OS, .NET runtime, portable state, language, FFmpeg path/status, detected encoders, working set MB) and exit (`0`). |
-| `--lang <en\|tr\|auto>` | Override UI language (`en`, `tr`, or `auto`; also supports `--lang=<val>`). |
+| `--diagnostics` | Emit structured JSON diagnostics (version, OS, .NET runtime, portable state, language, `filenameTemplate`, `maxStorageMb`, `autoCleanupOldRecordings`, FFmpeg path/status, detected encoders, working set MB) and exit (`0`). |
+| `--lang <en\|tr\|de\|auto>` | Override UI language (`en`, `tr`, `de`, or `auto`; also supports `--lang=<val>`). |
 
 Example diagnostics check in PowerShell:
 
 ```powershell
 .\QuickCap.exe --diagnostics
+.\QuickCap.exe --lang de --portable
 ```
 
 ---
 
-## Quick Start
+## Quick Start & Installation
 
-### Option 1: Portable ZIP (Zero Install — Recommended)
+### Option 1: Scoop (`packaging/scoop/quickcap.json`)
+Installs the portable `v2.2.0` release with persisted `data/` storage, `QuickCap.exe` shim, and Start Menu shortcut:
+```powershell
+# Install directly from the repository manifest URL
+scoop install https://raw.githubusercontent.com/Tarik-ys/QuickCap/main/packaging/scoop/quickcap.json
+
+# Or install from a local clone
+scoop install .\packaging\scoop\quickcap.json
+```
+
+### Option 2: WinGet (`packaging/winget/Tarik-ys.QuickCap.yaml`)
+Installs the WinGet `1.6.0` singleton portable ZIP manifest and registers the `quickcap` command alias:
+```powershell
+# Install from the repository's WinGet singleton manifest
+winget install --manifest .\packaging\winget\Tarik-ys.QuickCap.yaml
+
+# Or once published to winget-pkgs
+winget install Tarik-ys.QuickCap
+```
+
+### Option 3: Portable ZIP (Zero Install — Recommended)
 Includes the self-contained `.NET 8` Windows runtime, `QuickCap.exe`, `portable.flag`, and `ffmpeg.exe`.
-1. Download `QuickCap-<version>-win-x64-portable.zip` from [GitHub Releases](https://github.com/Tarik-ys/QuickCap/releases).
+1. Download `QuickCap-2.2.0-win-x64-portable.zip` from [GitHub Releases](https://github.com/Tarik-ys/QuickCap/releases/tag/v2.2.0).
 2. Verify the archive checksum against `SHA256SUMS.txt` (see [SECURITY.md](./SECURITY.md)).
 3. Extract anywhere and launch `QuickCap.exe`.
 
-### Option 2: Slim ZIP (~2 MB)
+### Option 4: Slim ZIP (~2 MB)
 Ideal if you already have the **.NET 8 Desktop Runtime (x64)** and **FFmpeg** installed on `PATH` (or placed at `./ffmpeg/ffmpeg.exe`).
-1. Download `QuickCap-<version>-win-x64-slim.zip` from [GitHub Releases](https://github.com/Tarik-ys/QuickCap/releases).
+1. Download `QuickCap-2.2.0-win-x64-slim.zip` from [GitHub Releases](https://github.com/Tarik-ys/QuickCap/releases/tag/v2.2.0).
 2. Extract and run `QuickCap.exe`.
 
-### Option 3: Build from Source
+### Option 5: Build from Source
 
 Prerequisites: [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and PowerShell (`pwsh`) on Windows 10/11 x64.
 
@@ -147,8 +191,8 @@ dotnet build QuickCap.sln -c Release --no-restore
 dotnet test QuickCap.sln -c Release --no-build --verbosity normal
 
 # Package Portable ZIP & Slim ZIP into ./publish/
-pwsh -File scripts/publish-portable.ps1 -Version "2.1.0"
-pwsh -File scripts/publish-portable.ps1 -Slim -Version "2.1.0"
+pwsh -File scripts/publish-portable.ps1 -Version "2.2.0"
+pwsh -File scripts/publish-portable.ps1 -Slim -Version "2.2.0"
 ```
 
 > Linux/macOS contributors can compile-check the solution using `dotnet build QuickCap.sln -c Release` thanks to `<EnableWindowsTargeting>true</EnableWindowsTargeting>`.
@@ -157,10 +201,10 @@ pwsh -File scripts/publish-portable.ps1 -Slim -Version "2.1.0"
 
 ## Localization & Contributing
 
-QuickCap natively supports **English (`en`)** and **Turkish (`tr`)**, selectable from **Settings → General → Language** or via `--lang`.
+QuickCap natively supports **English (`en`)**, **Turkish (`tr`)**, and **German (`de`)**, selectable from **Settings → General → Language** or via `--lang <en|tr|de|auto>`. All 3 dictionaries enforce strict automated key and format-argument (`{0}`, `{1}`) parity in CI.
 
-Want to translate QuickCap into your language or contribute a feature?
-- Read [CONTRIBUTING.md](./CONTRIBUTING.md) for the step-by-step guide to adding a language to `QuickCap/Services/LocalizationService.cs`.
+Want to translate QuickCap into another language or contribute a feature?
+- Read [CONTRIBUTING.md](./CONTRIBUTING.md) for the step-by-step guide to adding a language to `QuickCap/Services/LocalizationService.cs` and passing the 3-language parity test suite.
 - Open a [Translation Contribution](https://github.com/Tarik-ys/QuickCap/issues/new?template=translation_contribution.yml) or [Feature Request](https://github.com/Tarik-ys/QuickCap/issues/new?template=feature_request.yml).
 - Review our [Security Policy](./SECURITY.md) and [Code of Conduct](./CODE_OF_CONDUCT.md).
 

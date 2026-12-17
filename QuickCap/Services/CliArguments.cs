@@ -99,7 +99,7 @@ public static class CliArguments
         }
 
         Version? version = assembly.GetName().Version;
-        return version != null ? $"{version.Major}.{version.Minor}.{version.Build}" : "2.1.0";
+        return version != null ? $"{version.Major}.{version.Minor}.{version.Build}" : "2.2.0";
     }
 
     public static string FormatVersion()
@@ -121,13 +121,20 @@ public static class CliArguments
         sb.AppendLine("  -v, --version          Show version information and exit");
         sb.AppendLine("  --diagnostics          Print system, language, FFmpeg, and encoder diagnostics as JSON");
         sb.AppendLine("  --portable             Store settings and logs in ./data beside the executable");
-        sb.AppendLine("  --lang <en|tr|auto>    Override UI language (en, tr, or auto)");
+        sb.AppendLine("  --lang <en|tr|de|auto> Override UI language (en, tr, de, or auto)");
         return sb.ToString().TrimEnd();
     }
 
     public static string BuildDiagnosticsReport(AppSettings? settings, IReadOnlyList<EncoderInfo>? encoders = null)
     {
         AppSettings effectiveSettings = settings ?? new AppSettings();
+        if (settings == null)
+        {
+            effectiveSettings.EnsureDefaults();
+        }
+        string filenameTemplate = string.IsNullOrWhiteSpace(effectiveSettings.FilenameTemplate)
+            ? FilenameTemplateService.DefaultTemplate
+            : effectiveSettings.FilenameTemplate;
         string configuredLanguage = LocalizationService.NormalizeLanguage(effectiveSettings.Language);
         string effectiveLanguage = LocalizationService.ResolveLanguage(configuredLanguage);
         string ffmpegPath = FfmpegLocator.FindFfmpeg();
@@ -149,6 +156,9 @@ public static class CliArguments
             PortableMode = AppSettings.IsPortableMode,
             SettingsDirectory = AppSettings.SettingsDirectory,
             OutputDirectory = effectiveSettings.OutputDirectory,
+            FilenameTemplate = filenameTemplate,
+            MaxStorageMb = effectiveSettings.MaxStorageMb,
+            AutoCleanupOldRecordings = effectiveSettings.AutoCleanupOldRecordings,
             ConfiguredLanguage = configuredLanguage,
             EffectiveLanguage = effectiveLanguage,
             FfmpegPath = ffmpegPath,

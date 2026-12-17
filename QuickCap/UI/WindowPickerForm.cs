@@ -6,6 +6,7 @@ using System.Drawing.Text;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using QuickCap.Native;
+using QuickCap.Services;
 
 namespace QuickCap.UI;
 
@@ -244,7 +245,7 @@ public sealed class WindowPickerForm : Form
 			_hoveredTitle = Win32.GetWindowTitle(num2);
 			if (string.IsNullOrWhiteSpace(_hoveredTitle))
 			{
-				_hoveredTitle = "Pencere";
+				_hoveredTitle = LocalizationService.T("window_picker.fallback_title");
 			}
 			Invalidate();
 		}
@@ -258,7 +259,7 @@ public sealed class WindowPickerForm : Form
 		Rectangle activeMonLocal = GetLocalMonitorBounds(System.Windows.Forms.Cursor.Position);
 		int xAnchor = activeMonLocal.X + activeMonLocal.Width / 2;
 		int y = activeMonLocal.Y + 26;
-		DrawPill(graphics, "Kaydedilecek pencereye tıklayın  •  İptal: Sağ Tık / Esc", xAnchor, y, centerX: true, activeMonLocal);
+		DrawPill(graphics, $"{LocalizationService.T("window_picker.instruction")}  •  {LocalizationService.T("window_picker.cancel_hint")}", xAnchor, y, centerX: true, activeMonLocal);
 		if (_hoveredScreenRect.IsEmpty)
 		{
 			return;
