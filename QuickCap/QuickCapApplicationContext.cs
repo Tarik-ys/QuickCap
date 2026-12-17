@@ -73,6 +73,8 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 
 	private readonly ToolStripMenuItem _settingsItem;
 
+	private readonly ToolStripMenuItem _checkUpdatesItem;
+
 	private readonly ToolStripMenuItem _exitItem;
 
 	private RecordingHudForm? _hudForm;
@@ -86,6 +88,12 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 	private PostCaptureForm? _postCaptureForm;
 
 	private RecordingsGalleryForm? _galleryForm;
+
+	private string? _lastRecordingAppName;
+
+	private string? _lastCompletedOutputPath;
+
+	private bool _isCheckingUpdates;
 
 	private bool _resumeReplayAfterRecording;
 
@@ -133,9 +141,10 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 		_annotationItem = CreateMenuItem(LocalizationService.T("tray.annotation_open"), (_, _) => ToggleAnnotationOverlay());
 		_keystrokeItem = CreateMenuItem(LocalizationService.T("tray.keystroke_open"), (_, _) => ToggleKeystrokeOverlay());
 		_galleryItem = CreateMenuItem(LocalizationService.T("tray.gallery"), (_, _) => OpenGalleryForm());
-		_postCaptureItem = CreateMenuItem(LocalizationService.T("tray.post_capture"), (_, _) => OpenPostCaptureForm(_recordingEngine.LastOutputPath));
+		_postCaptureItem = CreateMenuItem(LocalizationService.T("tray.post_capture"), (_, _) => OpenPostCaptureForm(_lastCompletedOutputPath ?? _recordingEngine.LastOutputPath));
 		_openFolderItem = CreateMenuItem(LocalizationService.T("tray.open_folder"), (_, _) => OpenOutputDirectory());
 		_settingsItem = CreateMenuItem(LocalizationService.T("tray.settings"), (_, _) => OpenSettingsForm());
+		_checkUpdatesItem = CreateMenuItem(LocalizationService.T("tray.check_updates"), (_, _) => RunSafeAsync(CheckForUpdatesAsync, "CheckForUpdates"));
 		_exitItem = CreateMenuItem(LocalizationService.T("tray.exit"), (_, _) => RunSafeAsync(ExitApplicationAsync, "ExitApplication"));
 		_trayMenu.Items.AddRange(new ToolStripItem[]
 		{
@@ -160,6 +169,7 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 			_postCaptureItem,
 			_openFolderItem,
 			_settingsItem,
+			_checkUpdatesItem,
 			new ToolStripSeparator(),
 			_exitItem
 		});
@@ -305,6 +315,7 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 		_postCaptureItem.Text = LocalizationService.T("tray.post_capture");
 		_openFolderItem.Text = LocalizationService.T("tray.open_folder");
 		_settingsItem.Text = LocalizationService.T("tray.settings");
+		_checkUpdatesItem.Text = LocalizationService.T("tray.check_updates");
 		_exitItem.Text = LocalizationService.T("tray.exit");
 
 		string S(HotkeyAction a)
@@ -384,7 +395,8 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 			{
 				return;
 			}
-			string? activeApp = (_settings.OrganizeByActiveApp ? Win32.GetActiveApplicationName() : null);
+			string? detectedApp = Win32.GetActiveApplicationName();
+			string? activeApp = (_settings.OrganizeByActiveApp ? detectedApp : null);
 			Rectangle targetRect;
 			switch (mode)
 			{
@@ -435,9 +447,11 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 						}
 					}
 					Win32.SetForegroundWindow(hwnd);
+					string? windowApp = Win32.GetProcessNameForWindow(hwnd);
+					detectedApp = windowApp ?? detectedApp;
 					if (_settings.OrganizeByActiveApp)
 					{
-						activeApp = Win32.GetProcessNameForWindow(hwnd) ?? activeApp;
+						activeApp = windowApp ?? activeApp;
 					}
 				}
 				break;
@@ -460,6 +474,7 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 			{
 				await _instantReplayService.StopAsync();
 			}
+			_lastRecordingAppName = detectedApp;
 			if (await _recordingEngine.StartAsync(mode, targetRect, _settings, activeApp))
 			{
 				if (_settings.EnableSoundFeedback)
@@ -492,7 +507,8 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 		}
 		try
 		{
-			string? activeAppName = (_settings.OrganizeByActiveApp ? Win32.GetActiveApplicationName() : null);
+			string? detectedApp = Win32.GetActiveApplicationName();
+			string? activeAppName = (_settings.OrganizeByActiveApp ? detectedApp : null);
 			Rectangle region;
 			using (RegionSelectorForm regionSelectorForm = new RegionSelectorForm(LocalizationService.T("prompt.select_screenshot_region"), normalizeEven: false))
 			{
@@ -504,12 +520,14 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 			}
 			await Task.Delay(45);
 			string path = RecordingEngine.CaptureRegionScreenshot(region, _settings, activeAppName, out bool copiedToClipboard);
+			string finalPath = ApplyFilenameTemplateSafe(path, "Shot", detectedApp, _settings.FrameRate, null);
 			if (_settings.EnableSoundFeedback)
 			{
 				SoundFeedbackService.PlayScreenshot();
 			}
 			string statusSuffix = copiedToClipboard ? LocalizationService.T("notify.screenshot_clipboard") : LocalizationService.T("notify.screenshot_saved");
-			NotifyUser(LocalizationService.T("notify.screenshot_taken"), Path.GetFileName(path) + statusSuffix, ToastKind.Success, ToolTipIcon.Info);
+			NotifyUser(LocalizationService.T("notify.screenshot_taken"), Path.GetFileName(finalPath) + statusSuffix, ToastKind.Success, ToolTipIcon.Info);
+			ScheduleStorageCleanup(finalPath);
 		}
 		catch (Exception ex)
 		{
@@ -639,20 +657,25 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 				}
 				return;
 			}
-			string? activeAppName = (_settings.OrganizeByActiveApp ? Win32.GetActiveApplicationName() : null);
+			string? detectedApp = Win32.GetActiveApplicationName();
+			string? activeAppName = (_settings.OrganizeByActiveApp ? detectedApp : null);
 			ReplaySaveResult? replaySaveResult = await _instantReplayService.SaveReplayAsync(_settings, activeAppName);
 			if (replaySaveResult != null)
 			{
+				string resolvedEncoder = _encoderDetector.ResolveEncoder(_settings.PreferredEncoder, _settings.VideoCodec);
+				string finalPath = ApplyFilenameTemplateSafe(replaySaveResult.FilePath, "Replay", detectedApp, _settings.FrameRate, resolvedEncoder);
+				_lastCompletedOutputPath = finalPath;
 				if (_settings.EnableSoundFeedback)
 				{
 					SoundFeedbackService.PlayReplaySaved();
 				}
 				string text = FormatDurationLong(replaySaveResult.SavedSeconds);
-				string fileName = Path.GetFileName(replaySaveResult.FilePath);
+				string fileName = Path.GetFileName(finalPath);
 				NotifyUser(LocalizationService.T("notify.replay_saved_title", text), $"{fileName}  •  {replaySaveResult.ElapsedMs} ms", ToastKind.Success, ToolTipIcon.Info, 4200);
+				ScheduleStorageCleanup(finalPath);
 				if (_settings.ShowPostCaptureOnFinish)
 				{
-					OpenPostCaptureForm(replaySaveResult.FilePath);
+					OpenPostCaptureForm(finalPath);
 				}
 			}
 			else
@@ -838,10 +861,22 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 		{
 			return;
 		}
-		NotifyUser(LocalizationService.T("notify.recording_completed"), Path.GetFileName(outputPath), ToastKind.Success, ToolTipIcon.Info, 3600);
+		string modeLabel = _recordingEngine.ActiveMode switch
+		{
+			CaptureMode.QuickGif => "GIF",
+			CaptureMode.Region => "Region",
+			CaptureMode.Window => "Window",
+			_ => "Screen",
+		};
+		int fps = (_recordingEngine.ActiveMode == CaptureMode.QuickGif ? _settings.GifFrameRate : _settings.FrameRate);
+		string resolvedEncoder = _encoderDetector.ResolveEncoder(_settings.PreferredEncoder, _settings.VideoCodec);
+		string finalPath = ApplyFilenameTemplateSafe(outputPath, modeLabel, _lastRecordingAppName, fps, resolvedEncoder);
+		_lastCompletedOutputPath = finalPath;
+		NotifyUser(LocalizationService.T("notify.recording_completed"), Path.GetFileName(finalPath), ToastKind.Success, ToolTipIcon.Info, 3600);
+		ScheduleStorageCleanup(finalPath);
 		if (_settings.ShowPostCaptureOnFinish)
 		{
-			OpenPostCaptureForm(outputPath);
+			OpenPostCaptureForm(finalPath);
 		}
 		else
 		{
@@ -1063,6 +1098,9 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 		_settings.EnableSoundFeedback = updated.EnableSoundFeedback;
 		_settings.EnableCountdown = updated.EnableCountdown;
 		_settings.OrganizeByActiveApp = updated.OrganizeByActiveApp;
+		_settings.FilenameTemplate = updated.FilenameTemplate;
+		_settings.MaxStorageMb = updated.MaxStorageMb;
+		_settings.AutoCleanupOldRecordings = updated.AutoCleanupOldRecordings;
 		_settings.StartWithWindows = updated.StartWithWindows;
 		_settings.Language = updated.Language;
 		_settings.Hotkeys = updated.Hotkeys;
@@ -1124,6 +1162,135 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 			AppLogger.Error("OpenOutputDirectory failed", ex);
 			NotifyUser(LocalizationService.T("notify.open_folder_error"), ex.Message, ToastKind.Error, ToolTipIcon.Error);
 		}
+	}
+
+	private async Task CheckForUpdatesAsync()
+	{
+		if (_disposed || _isExiting || _isCheckingUpdates)
+		{
+			return;
+		}
+		_isCheckingUpdates = true;
+		_checkUpdatesItem.Enabled = false;
+		try
+		{
+			string currentVersion = CliArguments.GetAppVersion();
+			UpdateCheckResult result = await UpdateCheckService.CheckLatestReleaseAsync(currentVersion);
+			if (_disposed || _isExiting)
+			{
+				return;
+			}
+			if (!result.Success)
+			{
+				NotifyUser(
+					LocalizationService.T("update.title"),
+					LocalizationService.T("update.check_failed", result.ErrorMessage ?? "Unknown error"),
+					ToastKind.Warning,
+					ToolTipIcon.Warning,
+					4500);
+				return;
+			}
+			if (result.UpdateAvailable)
+			{
+				string latestLabel = string.IsNullOrWhiteSpace(result.LatestVersion) ? "2.2+" : result.LatestVersion;
+				string prompt = LocalizationService.T("update.available_prompt", latestLabel, result.CurrentVersion);
+				if (MessageBox.Show(prompt, LocalizationService.T("update.title"), MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+				{
+					string targetUrl = (!string.IsNullOrWhiteSpace(result.ReleaseUrl) && result.ReleaseUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+						? result.ReleaseUrl
+						: UpdateCheckService.ReleasesPageUrl;
+					try
+					{
+						using Process? proc = Process.Start(new ProcessStartInfo(targetUrl) { UseShellExecute = true });
+					}
+					catch (Exception ex)
+					{
+						AppLogger.Error("Opening update release URL failed", ex);
+						NotifyUser(LocalizationService.T("notify.error_title"), ex.Message, ToastKind.Error, ToolTipIcon.Error);
+					}
+				}
+			}
+			else
+			{
+				NotifyUser(
+					LocalizationService.T("update.title"),
+					LocalizationService.T("update.up_to_date", result.CurrentVersion),
+					ToastKind.Success,
+					ToolTipIcon.Info,
+					3500);
+			}
+		}
+		finally
+		{
+			_isCheckingUpdates = false;
+			if (!_disposed)
+			{
+				_checkUpdatesItem.Enabled = true;
+			}
+		}
+	}
+
+	private string ApplyFilenameTemplateSafe(string savedPath, string modeLabel, string? activeAppName, int fps, string? encoder)
+	{
+		if (string.IsNullOrWhiteSpace(savedPath) || !File.Exists(savedPath))
+		{
+			return savedPath;
+		}
+		string stem = Path.GetFileNameWithoutExtension(savedPath);
+		if (stem.Contains("_part", StringComparison.OrdinalIgnoreCase))
+		{
+			return savedPath;
+		}
+		try
+		{
+			string dir = Path.GetDirectoryName(savedPath) ?? _settings.OutputDirectory;
+			string ext = Path.GetExtension(savedPath);
+			string targetPath = FilenameTemplateService.BuildUniquePath(
+				dir,
+				_settings.FilenameTemplate,
+				ext,
+				DateTime.Now,
+				modeLabel,
+				activeAppName,
+				fps,
+				encoder);
+			if (string.Equals(Path.GetFullPath(savedPath), Path.GetFullPath(targetPath), StringComparison.OrdinalIgnoreCase))
+			{
+				return savedPath;
+			}
+			File.Move(savedPath, targetPath);
+			return targetPath;
+		}
+		catch (Exception ex)
+		{
+			AppLogger.Error($"ApplyFilenameTemplateSafe failed for '{savedPath}'", ex);
+			return savedPath;
+		}
+	}
+
+	private void ScheduleStorageCleanup(string excludePath)
+	{
+		if (_disposed || _isExiting || !_settings.AutoCleanupOldRecordings || _settings.MaxStorageMb <= 0)
+		{
+			return;
+		}
+		string rootDir = _settings.OutputDirectory;
+		int maxStorageMb = _settings.MaxStorageMb;
+		_ = Task.Run(() =>
+		{
+			try
+			{
+				StorageCleanupResult cleanup = StorageMaintenanceService.PruneOldRecordings(rootDir, maxStorageMb, new[] { excludePath });
+				if (cleanup.DeletedFiles > 0)
+				{
+					AppLogger.Info($"Auto-cleanup removed {cleanup.DeletedFiles} old capture(s), freed {cleanup.FreedMegabytes:F1} MB.");
+				}
+			}
+			catch (Exception ex)
+			{
+				AppLogger.Error("ScheduleStorageCleanup failed", ex);
+			}
+		});
 	}
 
 	private void NotifyUser(string title, string text, ToastKind toastKind, ToolTipIcon trayIcon, int toastMs = 3400)

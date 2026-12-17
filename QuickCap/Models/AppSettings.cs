@@ -87,6 +87,12 @@ public sealed class AppSettings
 
 	public bool OrganizeByActiveApp { get; set; }
 
+	public string FilenameTemplate { get; set; } = FilenameTemplateService.DefaultTemplate;
+
+	public int MaxStorageMb { get; set; } = 0;
+
+	public bool AutoCleanupOldRecordings { get; set; } = false;
+
 	public bool StartWithWindows { get; set; }
 
 	public string Language { get; set; } = LocalizationService.AutoLanguage;
@@ -280,6 +286,11 @@ public sealed class AppSettings
 		MicrophoneGainPercent = Math.Clamp(MicrophoneGainPercent, 0, 200);
 		MicNoiseGateThresholdDb = Math.Clamp(MicNoiseGateThresholdDb, -60, -15);
 		InstantReplayDurationSeconds = Math.Clamp(InstantReplayDurationSeconds, 10, 300);
+		MaxStorageMb = MaxStorageMb <= 0 ? 0 : Math.Clamp(MaxStorageMb, 100, 1_048_576);
+		if (string.IsNullOrWhiteSpace(FilenameTemplate))
+		{
+			FilenameTemplate = FilenameTemplateService.DefaultTemplate;
+		}
 		if (string.IsNullOrWhiteSpace(PreferredEncoder))
 		{
 			PreferredEncoder = "auto";

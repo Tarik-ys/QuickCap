@@ -5,6 +5,7 @@ using System.Drawing.Text;
 using System.Windows.Forms;
 using QuickCap.Models;
 using QuickCap.Native;
+using QuickCap.Services;
 
 namespace QuickCap.UI;
 
@@ -108,25 +109,25 @@ public sealed class RecordingHudForm : Form
 		};
 		_timerLabel.MouseDown += OnDragMouseDown;
 		int num = 128;
-		_pauseBtn = CreateHudIconButton(VectorIcon.Pause, "Duraklat / Devam Et", num);
+		_pauseBtn = CreateHudIconButton(VectorIcon.Pause, LocalizationService.T("hud.pause_resume"), num);
 		_pauseBtn.Click += (object? _, EventArgs _) =>
 		{
 			PauseResumeClicked?.Invoke();
 		};
 		num += 46;
-		_micBtn = CreateHudIconButton(VectorIcon.Mic, "Mikrofon Sustur / Aç", num);
+		_micBtn = CreateHudIconButton(VectorIcon.Mic, LocalizationService.T("hud.toggle_mic"), num);
 		_micBtn.Click += (object? _, EventArgs _) =>
 		{
 			MicMuteClicked?.Invoke();
 		};
 		num += 46;
-		_drawBtn = CreateHudIconButton(VectorIcon.Pen, "Canlı Ekran Çizimi", num);
+		_drawBtn = CreateHudIconButton(VectorIcon.Pen, LocalizationService.T("hud.annotation"), num);
 		_drawBtn.Click += (object? _, EventArgs _) =>
 		{
 			AnnotationClicked?.Invoke();
 		};
 		num += 46;
-		_keysBtn = CreateHudIconButton(VectorIcon.Keyboard, "Tuş & Tıklama Göstergesi", num);
+		_keysBtn = CreateHudIconButton(VectorIcon.Keyboard, LocalizationService.T("hud.keystroke"), num);
 		_keysBtn.Click += (object? _, EventArgs _) =>
 		{
 			KeystrokeClicked?.Invoke();
@@ -145,7 +146,7 @@ public sealed class RecordingHudForm : Form
 			ForeColor = Color.White,
 			TabStop = false
 		};
-		_toolTip.SetToolTip(_stopBtn, "Kaydı Durdur");
+		_toolTip.SetToolTip(_stopBtn, LocalizationService.T("hud.stop"));
 		_stopBtn.Click += (object? _, EventArgs _) =>
 		{
 			StopClicked?.Invoke();

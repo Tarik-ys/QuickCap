@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.singleton.1.6.0.schema.json
+# Note: Populate InstallerSha256 from SHA256SUMS.txt after the v2.2.0 GitHub Release is published.
+
+PackageIdentifier: Tarik-ys.QuickCap
+PackageVersion: 2.2.0
+PackageLocale: en-US
+Publisher: Tarik-ys
+PublisherUrl: https://github.com/Tarik-ys
+PublisherSupportUrl: https://github.com/Tarik-ys/QuickCap/issues
+Author: Tarik-ys
+PackageName: QuickCap
+PackageUrl: https://tarik-ys.github.io/QuickCap/
+License: MIT
+LicenseUrl: https://github.com/Tarik-ys/QuickCap/blob/main/LICENSE
+Copyright: Copyright (c) 2026 Tarik-ys
+ShortDescription: Ultra-lightweight, GPU-accelerated Windows screen recorder, Instant Replay buffer, and live annotation tool.
+Description: >-
+  QuickCap is a native .NET 8 WinForms screen recorder for Windows 10/11 (x64) with ~25 MB idle RAM,
+  D3D11 Desktop Duplication (ddagrab), automatic NVENC/AMF/QSV GPU encoding, 10s-300s Instant Replay,
+  live screen annotation, keystroke/click overlay, customizable filename templates, storage auto-pruning,
+  post-capture trimming and MP3 audio extraction, and 3-language EN/TR/DE localization with zero telemetry.
+Moniker: quickcap
+Tags:
+  - screen-recorder
+  - screen-capture
+  - instant-replay
+  - ffmpeg
+  - gif
+  - annotation
+  - portable
+  - dotnet
+ReleaseNotesUrl: https://github.com/Tarik-ys/QuickCap/releases/tag/v2.2.0
+InstallationNotes: >-
+  Extracts the self-contained QuickCap portable bundle (QuickCap.exe, portable.flag, and ffmpeg.exe)
+  and registers the 'quickcap' portable command alias.
+Installers:
+  - Architecture: x64
+    Scope: user
+    InstallerType: zip
+    NestedInstallerType: portable
+    NestedInstallerFiles:
+      - RelativeFilePath: QuickCap.exe
+        PortableCommandAlias: quickcap
+    InstallerUrl: https://github.com/Tarik-ys/QuickCap/releases/download/v2.2.0/QuickCap-2.2.0-win-x64-portable.zip
+    ReleaseDate: "2026-12-17"
+    UpgradeBehavior: install
+ManifestType: singleton
+ManifestVersion: 1.6.0

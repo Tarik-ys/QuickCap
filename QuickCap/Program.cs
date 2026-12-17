@@ -168,9 +168,16 @@ internal static class Program
 					Stream stdOut = Console.OpenStandardOutput();
 					if (stdOut != Stream.Null)
 					{
-						Console.SetOut(new StreamWriter(stdOut) { AutoFlush = true });
+						Console.SetOut(new StreamWriter(stdOut, System.Text.Encoding.UTF8) { AutoFlush = true });
 					}
 				}
+			}
+			try
+			{
+				Console.OutputEncoding = System.Text.Encoding.UTF8;
+			}
+			catch
+			{
 			}
 			Console.WriteLine(text);
 			Console.Out.Flush();

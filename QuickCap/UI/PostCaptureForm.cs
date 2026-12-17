@@ -14,6 +14,14 @@ namespace QuickCap.UI;
 
 public sealed class PostCaptureForm : Form
 {
+	private sealed record PresetItem(CompressionPreset Preset, string Suffix, string Label)
+	{
+		public override string ToString()
+		{
+			return Label;
+		}
+	}
+
 	private readonly MediaToolsService _mediaTools = new MediaToolsService();
 
 	private readonly string _resolvedEncoder;
@@ -75,8 +83,8 @@ public sealed class PostCaptureForm : Form
 		_currentFilePath = initialFilePath ?? string.Empty;
 		_resolvedEncoder = resolvedEncoder;
 		SuspendLayout();
-		Text = "QuickCap — Kayıt Sonrası Hızlı Araçlar";
-		ClientSize = new Size(700, 686);
+		Text = LocalizationService.T("post.window_title");
+		ClientSize = new Size(736, 668);
 		FormBorderStyle = FormBorderStyle.FixedSingle;
 		MaximizeBox = false;
 		KeyPreview = true;
@@ -93,19 +101,19 @@ public sealed class PostCaptureForm : Form
 		};
 		int num = 20;
 		int num2 = ClientSize.Width - num * 2;
-		int num3 = 16;
+		int num3 = 14;
 		ModernCard modernCard = new ModernCard
 		{
 			Location = new Point(num, num3),
-			Size = new Size(num2, 152),
-			Title = "Medya Dosyası & Önizleme",
+			Size = new Size(num2, 148),
+			Title = LocalizationService.T("post.media_card"),
 			TitleIcon = VectorIcon.Video,
 			TitleAccent = DarkTheme.AccentBlue
 		};
 		_previewBox = new PictureBox
 		{
-			Location = new Point(16, 42),
-			Size = new Size(168, 96),
+			Location = new Point(16, 40),
+			Size = new Size(168, 94),
 			BackColor = DarkTheme.BgDark,
 			SizeMode = PictureBoxSizeMode.Zoom
 		};
@@ -113,13 +121,13 @@ public sealed class PostCaptureForm : Form
 		int num5 = num2 - num4 - 16;
 		_filePathBox = new ModernTextBoxHost
 		{
-			Location = new Point(num4, 42),
-			Size = new Size(num5 - 94, 34),
+			Location = new Point(num4, 40),
+			Size = new Size(num5 - 116, 34),
 			ReadOnly = true,
 			Text = _currentFilePath
 		};
-		ModernButton modernButton = ModernButton.CreateSecondary("Seç...", VectorIcon.Folder, 86, 34);
-		modernButton.Location = new Point(num4 + num5 - 86, 42);
+		ModernButton modernButton = ModernButton.CreateSecondary(LocalizationService.T("post.browse"), VectorIcon.Folder, 108, 34);
+		modernButton.Location = new Point(num4 + num5 - 108, 40);
 		modernButton.Click += async (object? _, EventArgs _) =>
 		{
 			await SafeRunUiAsync(BrowseFileAsync);
@@ -127,41 +135,41 @@ public sealed class PostCaptureForm : Form
 		_actionButtons.Add(modernButton);
 		_metaLabel = new Label
 		{
-			Text = "Dosya bilgisi yükleniyor...",
-			Location = new Point(num4, 80),
+			Text = LocalizationService.T("post.loading_info"),
+			Location = new Point(num4, 78),
 			Size = new Size(num5, 20),
 			ForeColor = DarkTheme.AccentBlue,
 			Font = DarkTheme.FontMetaBold,
 			BackColor = DarkTheme.BgSurface,
 			AutoEllipsis = true
 		};
-		int y = 104;
-		ModernButton modernButton2 = ModernButton.CreateAccent("Oynat", DarkTheme.AccentBlue, VectorIcon.Play, 82, 32);
+		int y = 102;
+		ModernButton modernButton2 = ModernButton.CreateAccent(LocalizationService.T("post.play"), DarkTheme.AccentBlue, VectorIcon.Play, 92, 32);
 		modernButton2.Location = new Point(num4, y);
 		modernButton2.Click += (object? _, EventArgs _) =>
 		{
 			OpenWithDefaultApp();
 		};
-		ModernButton modernButton3 = ModernButton.CreateSecondary("Klasör", VectorIcon.Folder, 82, 32);
-		modernButton3.Location = new Point(num4 + 88, y);
+		ModernButton modernButton3 = ModernButton.CreateSecondary(LocalizationService.T("post.folder"), VectorIcon.Folder, 86, 32);
+		modernButton3.Location = new Point(num4 + 98, y);
 		modernButton3.Click += (object? _, EventArgs _) =>
 		{
 			OpenContainingFolder();
 		};
-		ModernButton modernButton4 = ModernButton.CreateSecondary("Yol", VectorIcon.Copy, 68, 32);
-		modernButton4.Location = new Point(num4 + 176, y);
+		ModernButton modernButton4 = ModernButton.CreateSecondary(LocalizationService.T("post.copy_path"), VectorIcon.Copy, 72, 32);
+		modernButton4.Location = new Point(num4 + 190, y);
 		modernButton4.Click += (object? _, EventArgs _) =>
 		{
 			CopyPathToClipboard();
 		};
-		ModernButton modernButton5 = ModernButton.CreateAccent("Dosya Kopyala", DarkTheme.AccentGreen, VectorIcon.FileCopy, 130, 32);
-		modernButton5.Location = new Point(num4 + 250, y);
+		ModernButton modernButton5 = ModernButton.CreateAccent(LocalizationService.T("post.copy_file"), DarkTheme.AccentGreen, VectorIcon.FileCopy, 136, 32);
+		modernButton5.Location = new Point(num4 + 268, y);
 		modernButton5.Click += (object? _, EventArgs _) =>
 		{
 			CopyFileToClipboard();
 		};
-		ModernButton deleteBtn = ModernButton.CreateSecondary("Sil", VectorIcon.Trash, 60, 32);
-		deleteBtn.Location = new Point(num4 + 386, y);
+		ModernButton deleteBtn = ModernButton.CreateSecondary(LocalizationService.T("post.delete"), VectorIcon.Trash, 72, 32);
+		deleteBtn.Location = new Point(num4 + 410, y);
 		deleteBtn.HoverColor = Color.FromArgb(120, 38, 44);
 		deleteBtn.Click += async (object? _, EventArgs _) =>
 		{
@@ -170,33 +178,33 @@ public sealed class PostCaptureForm : Form
 		_actionButtons.Add(deleteBtn);
 		modernCard.Controls.AddRange(new Control[9] { _previewBox, _filePathBox, modernButton, _metaLabel, modernButton2, modernButton3, modernButton4, modernButton5, deleteBtn });
 		Controls.Add(modernCard);
-		num3 += modernCard.Height + 12;
+		num3 += modernCard.Height + 10;
 		ModernCard modernCard2 = new ModernCard
 		{
 			Location = new Point(num, num3),
-			Size = new Size(num2, 156),
-			Title = "Görsel Zaman Çizelgesi & Hızlı Kırpma (Trim)",
+			Size = new Size(num2, 148),
+			Title = LocalizationService.T("post.trim_card"),
 			TitleIcon = VectorIcon.Scissors,
 			TitleAccent = DarkTheme.AccentBlue
 		};
 		_rangeSlider = new ModernRangeSlider
 		{
-			Location = new Point(16, 44),
+			Location = new Point(16, 42),
 			Size = new Size(num2 - 32, 32)
 		};
-		Label label = CreateCaption("Başlangıç (sn)", 16, 84);
+		Label label = CreateCaption(LocalizationService.T("post.trim_start"), 16, 80);
 		_trimStartNum = new ModernNumericBox
 		{
-			Location = new Point(16, 106),
+			Location = new Point(16, 102),
 			Size = new Size(92, 32),
 			DecimalPlaces = 1,
 			Increment = 0.5m,
 			Maximum = 86400m
 		};
-		Label label2 = CreateCaption("Bitiş (sn)", 122, 84);
+		Label label2 = CreateCaption(LocalizationService.T("post.trim_end"), 122, 80);
 		_trimEndNum = new ModernNumericBox
 		{
-			Location = new Point(122, 106),
+			Location = new Point(122, 102),
 			Size = new Size(92, 32),
 			DecimalPlaces = 1,
 			Increment = 0.5m,
@@ -204,9 +212,10 @@ public sealed class PostCaptureForm : Form
 		};
 		_selectedDurationLabel = new Label
 		{
-			Text = "Seçili: 0.0 sn",
-			Location = new Point(234, 84),
-			AutoSize = true,
+			Text = LocalizationService.T("post.selected_duration", 0.0),
+			Location = new Point(234, 80),
+			Size = new Size(num2 - 390, 20),
+			AutoEllipsis = true,
 			ForeColor = DarkTheme.AccentBlue,
 			BackColor = DarkTheme.BgSurface,
 			Font = DarkTheme.FontSmall
@@ -253,13 +262,13 @@ public sealed class PostCaptureForm : Form
 		};
 		_losslessTrimToggle = new ModernToggleSwitch
 		{
-			Text = "Kayıpsız (-c copy)",
-			Location = new Point(234, 108),
-			Size = new Size(210, 28),
+			Text = LocalizationService.T("post.trim_lossless"),
+			Location = new Point(234, 104),
+			Size = new Size(num2 - 390, 28),
 			Checked = true
 		};
-		ModernButton modernButton6 = ModernButton.CreateAccent("Kırp", DarkTheme.AccentBlue, VectorIcon.Scissors, 124, 34);
-		modernButton6.Location = new Point(num2 - 140, 104);
+		ModernButton modernButton6 = ModernButton.CreateAccent(LocalizationService.T("post.trim_btn"), DarkTheme.AccentBlue, VectorIcon.Scissors, 124, 34);
+		modernButton6.Location = new Point(num2 - 140, 100);
 		modernButton6.Click += async (object? _, EventArgs _) =>
 		{
 			await SafeRunUiAsync(RunTrimAsync);
@@ -269,55 +278,80 @@ public sealed class PostCaptureForm : Form
 		_videoOnlyInputs.AddRange(new Control[] { _rangeSlider, _trimStartNum, _trimEndNum, _losslessTrimToggle });
 		modernCard2.Controls.AddRange(new Control[8] { _rangeSlider, label, _trimStartNum, label2, _trimEndNum, _selectedDurationLabel, _losslessTrimToggle, modernButton6 });
 		Controls.Add(modernCard2);
-		num3 += modernCard2.Height + 12;
+		num3 += modernCard2.Height + 10;
 		ModernCard modernCard3 = new ModernCard
 		{
 			Location = new Point(num, num3),
-			Size = new Size(num2, 96),
-			Title = "Akıllı Sıkıştırma",
+			Size = new Size(num2, 138),
+			Title = LocalizationService.T("post.compress_card"),
 			TitleIcon = VectorIcon.Compress,
 			TitleAccent = DarkTheme.AccentPurple
 		};
 		_compressPresetCombo = new ModernComboBox
 		{
-			Location = new Point(16, 46),
-			Width = num2 - 166
+			Location = new Point(16, 44),
+			Width = num2 - 178
 		};
-		_compressPresetCombo.Items.AddRange(new object[4] { "Discord 8 MB — Süreye göre otomatik bitrate", "Discord 25 MB — Yüksek kalite otomatik bitrate", "Web / WhatsApp 720p — Hızlı paylaşım", "Yüksek Verimlilik — Kompakt H.264" });
+		_compressPresetCombo.Items.AddRange(new object[]
+		{
+			new PresetItem(CompressionPreset.Discord8MB, "discord8mb", LocalizationService.T("post.compress.discord8")),
+			new PresetItem(CompressionPreset.Discord10MB, "discord10mb", LocalizationService.T("post.compress.discord10")),
+			new PresetItem(CompressionPreset.Discord25MB, "discord25mb", LocalizationService.T("post.compress.discord25")),
+			new PresetItem(CompressionPreset.WebWhatsApp720p, "720p", LocalizationService.T("post.compress.whatsapp")),
+			new PresetItem(CompressionPreset.HighEfficiency, "compact", LocalizationService.T("post.compress.compact"))
+		});
 		_compressPresetCombo.SelectedIndex = 0;
-		ModernButton modernButton7 = ModernButton.CreateAccent("Sıkıştır", DarkTheme.AccentPurple, VectorIcon.Compress, 124, 34);
-		modernButton7.Location = new Point(num2 - 140, 45);
+		ModernButton modernButton7 = ModernButton.CreateAccent(LocalizationService.T("post.compress_btn"), DarkTheme.AccentPurple, VectorIcon.Compress, 136, 34);
+		modernButton7.Location = new Point(num2 - 152, 43);
 		modernButton7.Click += async (object? _, EventArgs _) =>
 		{
 			await SafeRunUiAsync(RunCompressAsync);
 		};
+		Label extractAudioHintLabel = new Label
+		{
+			Text = LocalizationService.T("post.extract_audio_hint"),
+			Location = new Point(16, 94),
+			Size = new Size(num2 - 246, 20),
+			AutoEllipsis = true,
+			ForeColor = DarkTheme.TextSecondary,
+			BackColor = DarkTheme.BgSurface,
+			Font = DarkTheme.FontSmall
+		};
+		ModernButton extractAudioBtn = ModernButton.CreateSecondary(LocalizationService.T("post.extract_audio_btn"), VectorIcon.Audio, 204, 34);
+		extractAudioBtn.Location = new Point(num2 - 220, 86);
+		extractAudioBtn.Click += async (object? _, EventArgs _) =>
+		{
+			await SafeRunUiAsync(RunExtractAudioAsync);
+		};
 		_actionButtons.Add(modernButton7);
+		_actionButtons.Add(extractAudioBtn);
 		_videoOnlyButtons.Add(modernButton7);
+		_videoOnlyButtons.Add(extractAudioBtn);
 		_videoOnlyInputs.Add(_compressPresetCombo);
-		modernCard3.Controls.AddRange(new Control[2] { _compressPresetCombo, modernButton7 });
+		modernCard3.Controls.AddRange(new Control[4] { _compressPresetCombo, modernButton7, extractAudioHintLabel, extractAudioBtn });
 		Controls.Add(modernCard3);
-		num3 += modernCard3.Height + 12;
+		num3 += modernCard3.Height + 10;
 		ModernCard modernCard4 = new ModernCard
 		{
 			Location = new Point(num, num3),
-			Size = new Size(num2, 108),
-			Title = "Video → GIF Dönüştürme (Seçili Aralığı Kullanır)",
+			Size = new Size(num2, 104),
+			Title = LocalizationService.T("post.gif_card"),
 			TitleIcon = VectorIcon.Gif,
 			TitleAccent = DarkTheme.AccentAmber
 		};
-		Label label3 = CreateCaption("Kare Hızı (FPS)", 16, 40);
+		Label label3 = CreateCaption(LocalizationService.T("post.gif_fps"), 16, 38);
 		_gifFpsNum = new ModernNumericBox
 		{
-			Location = new Point(16, 62),
+			Location = new Point(16, 60),
 			Size = new Size(92, 32),
 			Minimum = 5m,
 			Maximum = 30m,
 			Value = 15m
 		};
-		Label label4 = CreateCaption("Maks. Genişlik (px)", 128, 40);
+		Label label4 = CreateCaption(LocalizationService.T("post.gif_width"), 132, 38);
 		_gifWidthNum = new ModernNumericBox
 		{
-			Location = new Point(128, 62),
+			Location = new Point(132, 60),
 			Size = new Size(106, 32),
 			Minimum = 240m,
 			Maximum = 1920m,
@@ -326,16 +360,17 @@ public sealed class PostCaptureForm : Form
 		};
 		Label label5 = new Label
 		{
-			Text = "palettegen + paletteuse yüksek kalite",
-			Location = new Point(252, 68),
-			AutoSize = true,
+			Text = LocalizationService.T("post.gif_quality_hint"),
+			Location = new Point(256, 66),
+			Size = new Size(num2 - 422, 20),
+			AutoEllipsis = true,
 			ForeColor = DarkTheme.TextMuted,
 			BackColor = DarkTheme.BgSurface,
 			Font = DarkTheme.FontSmall
 		};
-		ModernButton modernButton8 = ModernButton.CreateAccent("GIF Oluştur", DarkTheme.AccentAmber, VectorIcon.Gif, 134, 34);
+		ModernButton modernButton8 = ModernButton.CreateAccent(LocalizationService.T("post.gif_btn"), DarkTheme.AccentAmber, VectorIcon.Gif, 140, 34);
 		modernButton8.ForeColor = Color.FromArgb(18, 20, 26);
-		modernButton8.Location = new Point(num2 - 150, 60);
+		modernButton8.Location = new Point(num2 - 156, 58);
 		modernButton8.Click += async (object? _, EventArgs _) =>
 		{
 			await SafeRunUiAsync(RunGifAsync);
@@ -345,14 +380,14 @@ public sealed class PostCaptureForm : Form
 		_videoOnlyInputs.AddRange(new Control[] { _gifFpsNum, _gifWidthNum });
 		modernCard4.Controls.AddRange(new Control[6] { label3, _gifFpsNum, label4, _gifWidthNum, label5, modernButton8 });
 		Controls.Add(modernCard4);
-		num3 += modernCard4.Height + 16;
+		num3 += modernCard4.Height + 12;
 		_progressBar = new ModernProgressBar
 		{
 			Location = new Point(num, num3 + 8),
-			Size = new Size(num2 - 102, 10)
+			Size = new Size(num2 - 114, 10)
 		};
-		_cancelWorkBtn = ModernButton.CreateAccent("İptal", DarkTheme.AccentRed, VectorIcon.Close, 88, 28);
-		_cancelWorkBtn.Location = new Point(num + num2 - 88, num3);
+		_cancelWorkBtn = ModernButton.CreateAccent(LocalizationService.T("post.cancel"), DarkTheme.AccentRed, VectorIcon.Close, 100, 28);
+		_cancelWorkBtn.Location = new Point(num + num2 - 100, num3);
 		_cancelWorkBtn.Enabled = false;
 		_cancelWorkBtn.Click += (object? _, EventArgs _) =>
 		{
@@ -360,8 +395,8 @@ public sealed class PostCaptureForm : Form
 		};
 		_statusLabel = new Label
 		{
-			Text = "Hazır",
-			Location = new Point(num, num3 + 32),
+			Text = LocalizationService.T("post.ready"),
+			Location = new Point(num, num3 + 34),
 			Size = new Size(num2, 22),
 			ForeColor = DarkTheme.TextSecondary,
 			Font = DarkTheme.FontSmall,
@@ -404,10 +439,10 @@ public sealed class PostCaptureForm : Form
 		}
 		catch (Exception ex)
 		{
-			AppLogger.Error("PostCaptureForm hata: " + ex.Message);
+			AppLogger.Error("PostCaptureForm error: " + ex.Message);
 			if (!IsDisposed)
 			{
-				_statusLabel.Text = "Hata: " + ex.Message;
+				_statusLabel.Text = LocalizationService.T("post.error", ex.Message);
 			}
 		}
 	}
@@ -426,7 +461,7 @@ public sealed class PostCaptureForm : Form
 	private void UpdateSelectedDurationLabel()
 	{
 		double sel = Math.Max(0.0, (double)_trimEndNum.Value - (double)_trimStartNum.Value);
-		_selectedDurationLabel.Text = $"Seçili: {sel:F1} sn";
+		_selectedDurationLabel.Text = LocalizationService.T("post.selected_duration", sel);
 	}
 
 	private static bool IsVideoFile(string? path)
@@ -477,8 +512,8 @@ public sealed class PostCaptureForm : Form
 	{
 		using OpenFileDialog ofd = new OpenFileDialog
 		{
-			Title = "Video veya Medya Dosyası Seç",
-			Filter = "Medya Dosyaları|*.mp4;*.mkv;*.mov;*.webm;*.gif;*.png|Tüm Dosyalar|*.*"
+			Title = LocalizationService.T("post.browse_title"),
+			Filter = LocalizationService.T("post.browse_filter")
 		};
 		if (!string.IsNullOrEmpty(_currentFilePath) && File.Exists(_currentFilePath))
 		{
@@ -501,7 +536,7 @@ public sealed class PostCaptureForm : Form
 		UpdateToolAvailability();
 		if (string.IsNullOrWhiteSpace(_currentFilePath) || !File.Exists(_currentFilePath))
 		{
-			_metaLabel.Text = "Henüz bir dosya seçilmedi.";
+			_metaLabel.Text = LocalizationService.T("post.no_file");
 			Image? oldImg = _previewBox.Image;
 			_previewBox.Image = null;
 			oldImg?.Dispose();
@@ -516,13 +551,25 @@ public sealed class PostCaptureForm : Form
 		{
 			double value = (double)new FileInfo(_currentFilePath).Length / 1048576.0;
 			_metaLabel.Text = $"{Path.GetFileName(_currentFilePath)}  •  {value:F2} MB";
-			_selectedDurationLabel.Text = IsVideoFile(_currentFilePath) ? "Seçili: —" : "Görsel dosyası (video araçları devre dışı)";
+			_selectedDurationLabel.Text = IsVideoFile(_currentFilePath)
+				? LocalizationService.T("post.selected_none")
+				: LocalizationService.T("post.image_file_note");
 			UpdateToolAvailability();
 			await UpdatePreviewFrameAsync(0.0);
 			return;
 		}
 		double value2 = (double)_mediaInfo.FileSizeBytes / 1048576.0;
-		_metaLabel.Text = $"{_mediaInfo.Width}×{_mediaInfo.Height}  •  {_mediaInfo.DurationSeconds:F1} sn  •  {value2:F2} MB  •  {_mediaInfo.VideoCodec.ToUpperInvariant()}" + (_mediaInfo.HasAudio ? " + Ses" : " (Sessiz)");
+		string audioSuffix = _mediaInfo.HasAudio
+			? LocalizationService.T("post.meta_audio")
+			: LocalizationService.T("post.meta_silent");
+		_metaLabel.Text = LocalizationService.T(
+			"post.meta_summary",
+			_mediaInfo.Width,
+			_mediaInfo.Height,
+			_mediaInfo.DurationSeconds,
+			value2,
+			_mediaInfo.VideoCodec.ToUpperInvariant(),
+			audioSuffix);
 		_syncingRange = true;
 		decimal num = Math.Max(0.2m, (decimal)Math.Round(_mediaInfo.DurationSeconds, 1));
 		_trimStartNum.Maximum = num;
@@ -600,11 +647,11 @@ public sealed class PostCaptureForm : Form
 	{
 		if (string.IsNullOrWhiteSpace(_currentFilePath) || !File.Exists(_currentFilePath))
 		{
-			_statusLabel.Text = "Silinecek geçerli dosya yok.";
+			_statusLabel.Text = LocalizationService.T("post.no_file_to_delete");
 			return;
 		}
 		string fileName = Path.GetFileName(_currentFilePath);
-		if (MessageBox.Show(this, "\"" + fileName + "\" kalıcı olarak silinsin mi?", "QuickCap", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+		if (MessageBox.Show(this, LocalizationService.T("post.delete_confirm", fileName), "QuickCap", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
 		{
 			return;
 		}
@@ -616,12 +663,12 @@ public sealed class PostCaptureForm : Form
 			_currentFilePath = string.Empty;
 			_mediaInfo = null;
 			_filePathBox.Text = string.Empty;
-			_statusLabel.Text = "Silindi: " + fileName;
+			_statusLabel.Text = LocalizationService.T("post.deleted", fileName);
 			await LoadMediaInfoAsync();
 		}
 		catch (Exception ex)
 		{
-			MessageBox.Show(this, "Dosya silinemedi:\n" + ex.Message, "QuickCap", MessageBoxButtons.OK, MessageBoxIcon.Error);
+			MessageBox.Show(this, LocalizationService.T("post.delete_failed", ex.Message), "QuickCap", MessageBoxButtons.OK, MessageBoxIcon.Error);
 		}
 	}
 
@@ -635,62 +682,82 @@ public sealed class PostCaptureForm : Form
 		double end = (double)_trimEndNum.Value;
 		if (end <= start + 0.1)
 		{
-			_statusLabel.Text = "Bitiş saniyesi başlangıçtan büyük olmalıdır.";
+			_statusLabel.Text = LocalizationService.T("post.trim_invalid_range");
 			return;
 		}
 		string directoryName = Path.GetDirectoryName(_currentFilePath) ?? Environment.CurrentDirectory;
 		string fileNameWithoutExtension = Path.GetFileNameWithoutExtension(_currentFilePath);
 		string outPath = BuildUniqueOutputPath(directoryName, fileNameWithoutExtension, "trim", ".mp4");
-		await ExecuteMediaJobAsync("Kırpma işlemi sürüyor...", (IProgress<double> progress, CancellationToken ct) => _mediaTools.TrimAsync(_currentFilePath, outPath, start, end, _losslessTrimToggle.Checked, _resolvedEncoder, progress, ct), outPath);
+		await ExecuteMediaJobAsync(
+			LocalizationService.T("post.status.trimming"),
+			(IProgress<double> progress, CancellationToken ct) => _mediaTools.TrimAsync(_currentFilePath, outPath, start, end, _losslessTrimToggle.Checked, _resolvedEncoder, progress, ct),
+			outPath);
 	}
 
 	private async Task RunCompressAsync()
 	{
-		if (EnsureVideoSelected())
+		if (!EnsureVideoSelected())
 		{
-			CompressionPreset preset = _compressPresetCombo.SelectedIndex switch
-			{
-				0 => CompressionPreset.Discord8MB, 
-				1 => CompressionPreset.Discord25MB, 
-				2 => CompressionPreset.WebWhatsApp720p, 
-				_ => CompressionPreset.HighEfficiency, 
-			};
-			string value = preset switch
-			{
-				CompressionPreset.Discord8MB => "discord8mb", 
-				CompressionPreset.Discord25MB => "discord25mb", 
-				CompressionPreset.WebWhatsApp720p => "720p", 
-				_ => "compact", 
-			};
-			string directoryName = Path.GetDirectoryName(_currentFilePath) ?? Environment.CurrentDirectory;
-			string fileNameWithoutExtension = Path.GetFileNameWithoutExtension(_currentFilePath);
-			string outPath = BuildUniqueOutputPath(directoryName, fileNameWithoutExtension, value, ".mp4");
-			await ExecuteMediaJobAsync("Video sıkıştırılıyor...", (IProgress<double> progress, CancellationToken ct) => _mediaTools.CompressAsync(_currentFilePath, outPath, preset, _resolvedEncoder, progress, ct), outPath);
+			return;
 		}
+		PresetItem selected = _compressPresetCombo.SelectedItem as PresetItem
+			?? new PresetItem(CompressionPreset.Discord8MB, "discord8mb", string.Empty);
+		string directoryName = Path.GetDirectoryName(_currentFilePath) ?? Environment.CurrentDirectory;
+		string fileNameWithoutExtension = Path.GetFileNameWithoutExtension(_currentFilePath);
+		string outPath = BuildUniqueOutputPath(directoryName, fileNameWithoutExtension, selected.Suffix, ".mp4");
+		await ExecuteMediaJobAsync(
+			LocalizationService.T("post.status.compressing"),
+			(IProgress<double> progress, CancellationToken ct) => _mediaTools.CompressAsync(_currentFilePath, outPath, selected.Preset, _resolvedEncoder, progress, ct),
+			outPath);
+	}
+
+	private async Task RunExtractAudioAsync()
+	{
+		if (!EnsureVideoSelected())
+		{
+			return;
+		}
+		if (_mediaInfo != null && !_mediaInfo.HasAudio)
+		{
+			_statusLabel.Text = LocalizationService.T("post.extract_audio_no_audio");
+			return;
+		}
+		string directoryName = Path.GetDirectoryName(_currentFilePath) ?? Environment.CurrentDirectory;
+		string fileNameWithoutExtension = Path.GetFileNameWithoutExtension(_currentFilePath);
+		string outPath = BuildUniqueOutputPath(directoryName, fileNameWithoutExtension, "audio", ".mp3");
+		await ExecuteMediaJobAsync(
+			LocalizationService.T("post.status.extracting_audio"),
+			(IProgress<double> progress, CancellationToken ct) => _mediaTools.ExtractAudioAsync(_currentFilePath, outPath, 192, progress, ct),
+			outPath,
+			switchToOutput: false);
 	}
 
 	private async Task RunGifAsync()
 	{
-		if (EnsureVideoSelected())
+		if (!EnsureVideoSelected())
 		{
-			string directoryName = Path.GetDirectoryName(_currentFilePath) ?? Environment.CurrentDirectory;
-			string fileNameWithoutExtension = Path.GetFileNameWithoutExtension(_currentFilePath);
-			string outPath = BuildUniqueOutputPath(directoryName, fileNameWithoutExtension, "clip", ".gif");
-			double? start = ((_trimStartNum.Value > 0m) ? new double?((double)_trimStartNum.Value) : ((double?)null));
-			double? end = ((_mediaInfo != null && (double)_trimEndNum.Value < _mediaInfo.DurationSeconds - 0.1) ? new double?((double)_trimEndNum.Value) : ((double?)null));
-			if (start.HasValue && !end.HasValue && _mediaInfo != null)
-			{
-				end = _mediaInfo.DurationSeconds;
-			}
-			if (!start.HasValue && end.HasValue)
-			{
-				start = 0.0;
-			}
-			await ExecuteMediaJobAsync("GIF oluşturuluyor (palettegen + paletteuse)...", (IProgress<double> progress, CancellationToken ct) => _mediaTools.ConvertToGifAsync(_currentFilePath, outPath, (int)_gifFpsNum.Value, (int)_gifWidthNum.Value, start, end, progress, ct), outPath);
+			return;
 		}
+		string directoryName = Path.GetDirectoryName(_currentFilePath) ?? Environment.CurrentDirectory;
+		string fileNameWithoutExtension = Path.GetFileNameWithoutExtension(_currentFilePath);
+		string outPath = BuildUniqueOutputPath(directoryName, fileNameWithoutExtension, "clip", ".gif");
+		double? start = ((_trimStartNum.Value > 0m) ? new double?((double)_trimStartNum.Value) : ((double?)null));
+		double? end = ((_mediaInfo != null && (double)_trimEndNum.Value < _mediaInfo.DurationSeconds - 0.1) ? new double?((double)_trimEndNum.Value) : ((double?)null));
+		if (start.HasValue && !end.HasValue && _mediaInfo != null)
+		{
+			end = _mediaInfo.DurationSeconds;
+		}
+		if (!start.HasValue && end.HasValue)
+		{
+			start = 0.0;
+		}
+		await ExecuteMediaJobAsync(
+			LocalizationService.T("post.status.creating_gif"),
+			(IProgress<double> progress, CancellationToken ct) => _mediaTools.ConvertToGifAsync(_currentFilePath, outPath, (int)_gifFpsNum.Value, (int)_gifWidthNum.Value, start, end, progress, ct),
+			outPath);
 	}
 
-	private async Task ExecuteMediaJobAsync(string busyText, Func<IProgress<double>, CancellationToken, Task<bool>> job, string outputPath)
+	private async Task ExecuteMediaJobAsync(string busyText, Func<IProgress<double>, CancellationToken, Task<bool>> job, string outputPath, bool switchToOutput = true)
 	{
 		_workCts?.Dispose();
 		_workCts = new CancellationTokenSource();
@@ -703,7 +770,7 @@ public sealed class PostCaptureForm : Form
 			}
 			int value2 = Math.Clamp((int)Math.Round(p * 100.0), 0, 100);
 			_progressBar.Value = value2;
-			_statusLabel.Text = $"{busyText} (%{value2})";
+			_statusLabel.Text = LocalizationService.T("post.status.progress", busyText, value2);
 		});
 		string finalStatus = string.Empty;
 		try
@@ -714,29 +781,32 @@ public sealed class PostCaptureForm : Form
 				{
 					return;
 				}
-				_currentFilePath = outputPath;
-				_filePathBox.Text = outputPath;
-				await LoadMediaInfoAsync();
-				if (IsDisposed)
+				if (switchToOutput)
 				{
-					return;
+					_currentFilePath = outputPath;
+					_filePathBox.Text = outputPath;
+					await LoadMediaInfoAsync();
+					if (IsDisposed)
+					{
+						return;
+					}
 				}
 				double value = (double)new FileInfo(outputPath).Length / 1048576.0;
-				finalStatus = $"Tamamlandı: {Path.GetFileName(outputPath)} ({value:F2} MB)";
+				finalStatus = LocalizationService.T("post.status.completed", Path.GetFileName(outputPath), value);
 				_progressBar.Value = 100;
 			}
 			else
 			{
-				finalStatus = "İşlem tamamlanamadı.";
+				finalStatus = LocalizationService.T("post.status.failed");
 			}
 		}
 		catch (OperationCanceledException)
 		{
-			finalStatus = "İşlem iptal edildi.";
+			finalStatus = LocalizationService.T("post.status.cancelled");
 		}
 		catch (Exception ex2)
 		{
-			finalStatus = "Hata: " + ex2.Message;
+			finalStatus = LocalizationService.T("post.error", ex2.Message);
 		}
 		finally
 		{
@@ -753,12 +823,12 @@ public sealed class PostCaptureForm : Form
 	{
 		if (string.IsNullOrWhiteSpace(_currentFilePath) || !File.Exists(_currentFilePath))
 		{
-			_statusLabel.Text = "Lütfen önce geçerli bir medya dosyası seçin.";
+			_statusLabel.Text = LocalizationService.T("post.need_media_file");
 			return false;
 		}
 		if (!IsVideoFile(_currentFilePath))
 		{
-			_statusLabel.Text = "Bu işlem yalnızca video dosyaları (.mp4, .mkv, .mov, .webm) için kullanılabilir.";
+			_statusLabel.Text = LocalizationService.T("post.video_only_error");
 			return false;
 		}
 		return true;
@@ -768,7 +838,7 @@ public sealed class PostCaptureForm : Form
 	{
 		if (string.IsNullOrWhiteSpace(_currentFilePath) || !File.Exists(_currentFilePath))
 		{
-			_statusLabel.Text = "Lütfen önce geçerli bir dosya seçin.";
+			_statusLabel.Text = LocalizationService.T("post.need_valid_file");
 			return false;
 		}
 		return true;
@@ -789,7 +859,7 @@ public sealed class PostCaptureForm : Form
 		}
 		catch (Exception ex)
 		{
-			_statusLabel.Text = "Açılamadı: " + ex.Message;
+			_statusLabel.Text = LocalizationService.T("post.open_failed", ex.Message);
 		}
 	}
 
@@ -805,7 +875,7 @@ public sealed class PostCaptureForm : Form
 		}
 		catch (Exception ex)
 		{
-			_statusLabel.Text = "Klasör açılamadı: " + ex.Message;
+			_statusLabel.Text = LocalizationService.T("post.folder_open_failed", ex.Message);
 		}
 	}
 
@@ -818,11 +888,11 @@ public sealed class PostCaptureForm : Form
 		try
 		{
 			Clipboard.SetText(_currentFilePath);
-			_statusLabel.Text = "Dosya yolu panoya kopyalandı.";
+			_statusLabel.Text = LocalizationService.T("post.path_copied");
 		}
 		catch (Exception ex)
 		{
-			_statusLabel.Text = "Kopyalanamadı: " + ex.Message;
+			_statusLabel.Text = LocalizationService.T("post.copy_failed", ex.Message);
 		}
 	}
 
@@ -835,11 +905,11 @@ public sealed class PostCaptureForm : Form
 		try
 		{
 			Clipboard.SetFileDropList(new StringCollection { _currentFilePath });
-			_statusLabel.Text = "Dosya panoya kopyalandı (Ctrl+V ile doğrudan paylaşabilirsiniz).";
+			_statusLabel.Text = LocalizationService.T("post.file_copied");
 		}
 		catch (Exception ex)
 		{
-			_statusLabel.Text = "Dosya kopyalanamadı: " + ex.Message;
+			_statusLabel.Text = LocalizationService.T("post.file_copy_failed", ex.Message);
 		}
 	}
 

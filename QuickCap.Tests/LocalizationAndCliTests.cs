@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using QuickCap.Models;
 using QuickCap.Services;
 using Xunit;
@@ -12,6 +14,10 @@ namespace QuickCap.Tests;
 [Collection("Sequential")]
 public sealed class LocalizationAndCliTests : IDisposable
 {
+    private static readonly Regex FormatPlaceholderRegex = new Regex(
+        @"\{(\d+)(?:,[^:}]+)?(?::[^}]+)?\}",
+        RegexOptions.Compiled);
+
     private readonly CultureInfo _originalUiCulture;
 
     public LocalizationAndCliTests()
@@ -42,6 +48,10 @@ public sealed class LocalizationAndCliTests : IDisposable
     [InlineData("TR", "tr")]
     [InlineData("tr-TR", "tr")]
     [InlineData("tr_TR", "tr")]
+    [InlineData("de", "de")]
+    [InlineData("DE", "de")]
+    [InlineData("de-DE", "de")]
+    [InlineData("de_AT", "de")]
     public void NormalizeLanguage_ResolvesExpectedCode(string? input, string expected)
     {
         Assert.Equal(expected, LocalizationService.NormalizeLanguage(input));
@@ -57,11 +67,15 @@ public sealed class LocalizationAndCliTests : IDisposable
         Assert.Equal("tr", LocalizationService.CurrentLanguage);
         Assert.Equal("Atanmadı", LocalizationService.T("hotkey.unassigned"));
 
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de-DE");
+        Assert.Equal("de", LocalizationService.CurrentLanguage);
+        Assert.Equal("Nicht zugewiesen", LocalizationService.T("hotkey.unassigned"));
+
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
         Assert.Equal("en", LocalizationService.CurrentLanguage);
         Assert.Equal("Unassigned", LocalizationService.T("hotkey.unassigned"));
 
-        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de-DE");
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr-FR");
         Assert.Equal("en", LocalizationService.CurrentLanguage);
         Assert.Equal("Unassigned", LocalizationService.T("hotkey.unassigned"));
     }
@@ -72,6 +86,7 @@ public sealed class LocalizationAndCliTests : IDisposable
         Assert.Contains("auto", LocalizationService.SupportedLanguages);
         Assert.Contains("en", LocalizationService.SupportedLanguages);
         Assert.Contains("tr", LocalizationService.SupportedLanguages);
+        Assert.Contains(LocalizationService.GermanLanguage, LocalizationService.SupportedLanguages);
 
         Assert.Equal("missing.translation.key", LocalizationService.T("missing.translation.key"));
         Assert.Equal("QuickCap — Ready (Auto)", LocalizationService.T("tray.status.ready", "Auto"));
@@ -98,14 +113,16 @@ public sealed class LocalizationAndCliTests : IDisposable
             "tray.gallery",
             "tray.open_folder",
             "tray.settings",
+            "tray.check_updates",
             "tray.exit",
             "settings.general.language",
             "settings.language.auto",
             "settings.language.en",
-            "settings.language.tr"
+            "settings.language.tr",
+            "settings.language.de"
         };
 
-        foreach (string lang in new[] { "en", "tr" })
+        foreach (string lang in new[] { "en", "tr", "de" })
         {
             LocalizationService.SetLanguage(lang);
             Assert.Equal(lang, LocalizationService.CurrentLanguage);
@@ -129,6 +146,65 @@ public sealed class LocalizationAndCliTests : IDisposable
     }
 
     [Fact]
+    public void AllLanguages_HaveIdenticalKeysNonEmptyValuesAndMatchingPlaceholders()
+    {
+        IReadOnlyDictionary<string, string> en = LocalizationService.GetDictionaryForLanguage(LocalizationService.EnglishLanguage);
+        IReadOnlyDictionary<string, string> tr = LocalizationService.GetDictionaryForLanguage(LocalizationService.TurkishLanguage);
+        IReadOnlyDictionary<string, string> de = LocalizationService.GetDictionaryForLanguage(LocalizationService.GermanLanguage);
+
+        Assert.NotEmpty(en);
+
+        List<string> missingInTr = en.Keys.Except(tr.Keys, StringComparer.Ordinal).OrderBy(k => k, StringComparer.Ordinal).ToList();
+        List<string> extraInTr = tr.Keys.Except(en.Keys, StringComparer.Ordinal).OrderBy(k => k, StringComparer.Ordinal).ToList();
+        Assert.True(missingInTr.Count == 0, "Keys missing in TurkishStrings: " + string.Join(", ", missingInTr));
+        Assert.True(extraInTr.Count == 0, "Extra keys in TurkishStrings: " + string.Join(", ", extraInTr));
+
+        List<string> missingInDe = en.Keys.Except(de.Keys, StringComparer.Ordinal).OrderBy(k => k, StringComparer.Ordinal).ToList();
+        List<string> extraInDe = de.Keys.Except(en.Keys, StringComparer.Ordinal).OrderBy(k => k, StringComparer.Ordinal).ToList();
+        Assert.True(missingInDe.Count == 0, "Keys missing in GermanStrings: " + string.Join(", ", missingInDe));
+        Assert.True(extraInDe.Count == 0, "Extra keys in GermanStrings: " + string.Join(", ", extraInDe));
+
+        object[] dummyArgs = { 10, 2.5, "alpha", "beta", "gamma", "delta" };
+
+        foreach (string key in en.Keys.OrderBy(k => k, StringComparer.Ordinal))
+        {
+            string enVal = en[key];
+            string trVal = tr[key];
+            string deVal = de[key];
+
+            Assert.False(string.IsNullOrWhiteSpace(enVal), $"Empty English value for '{key}'");
+            Assert.False(string.IsNullOrWhiteSpace(trVal), $"Empty Turkish value for '{key}'");
+            Assert.False(string.IsNullOrWhiteSpace(deVal), $"Empty German value for '{key}'");
+
+            string[] enPlaceholders = ExtractSortedPlaceholders(enVal);
+            string[] trPlaceholders = ExtractSortedPlaceholders(trVal);
+            string[] dePlaceholders = ExtractSortedPlaceholders(deVal);
+
+            Assert.True(
+                enPlaceholders.SequenceEqual(trPlaceholders),
+                $"Placeholder mismatch for key '{key}' between en [{string.Join(", ", enPlaceholders)}] and tr [{string.Join(", ", trPlaceholders)}]");
+            Assert.True(
+                enPlaceholders.SequenceEqual(dePlaceholders),
+                $"Placeholder mismatch for key '{key}' between en [{string.Join(", ", enPlaceholders)}] and de [{string.Join(", ", dePlaceholders)}]");
+
+            if (enPlaceholders.Length > 0)
+            {
+                _ = string.Format(CultureInfo.InvariantCulture, enVal, dummyArgs);
+                _ = string.Format(CultureInfo.InvariantCulture, trVal, dummyArgs);
+                _ = string.Format(CultureInfo.InvariantCulture, deVal, dummyArgs);
+            }
+        }
+    }
+
+    private static string[] ExtractSortedPlaceholders(string template)
+    {
+        return FormatPlaceholderRegex.Matches(template)
+            .Select(m => m.Value)
+            .OrderBy(v => v, StringComparer.Ordinal)
+            .ToArray();
+    }
+
+    [Fact]
     public void AppSettings_Language_NormalizesAndRoundTripsWithForcePortableMode()
     {
         var defaults = new AppSettings { Language = "invalid-lang" };
@@ -138,6 +214,10 @@ public sealed class LocalizationAndCliTests : IDisposable
         var trSettings = new AppSettings { Language = "TR-tr" };
         trSettings.EnsureDefaults();
         Assert.Equal("tr", trSettings.Language);
+
+        var deSettings = new AppSettings { Language = "DE-at" };
+        deSettings.EnsureDefaults();
+        Assert.Equal("de", deSettings.Language);
 
         string baseDir = AppContext.BaseDirectory;
         string dataDir = Path.Combine(baseDir, "data");
@@ -153,13 +233,13 @@ public sealed class LocalizationAndCliTests : IDisposable
 
             var toSave = new AppSettings
             {
-                Language = "tr",
+                Language = "de",
                 OutputDirectory = Path.Combine(Path.GetTempPath(), "QuickCapLangRoundTrip_" + Guid.NewGuid().ToString("N"))
             };
             toSave.Save();
 
             var loaded = AppSettings.Load();
-            Assert.Equal("tr", loaded.Language);
+            Assert.Equal("de", loaded.Language);
 
             if (Directory.Exists(toSave.OutputDirectory))
             {
@@ -211,25 +291,37 @@ public sealed class LocalizationAndCliTests : IDisposable
         Assert.True(combined.ShowDiagnostics);
         Assert.Equal("tr", combined.LanguageOverride);
 
+        CliOptions germanFlag = CliArguments.Parse(new[] { "--lang", "de" });
+        Assert.Equal("de", germanFlag.LanguageOverride);
+
+        CliOptions germanEquals = CliArguments.Parse(new[] { "--lang=DE-de" });
+        Assert.Equal("de", germanEquals.LanguageOverride);
+
         CliOptions equalsLang = CliArguments.Parse(new[] { "--lang=EN-us" });
         Assert.Equal("en", equalsLang.LanguageOverride);
 
         CliOptions autoLang = CliArguments.Parse(new[] { "--lang=auto" });
         Assert.Equal("auto", autoLang.LanguageOverride);
 
-        Assert.StartsWith("QuickCap ", CliArguments.FormatVersion(), StringComparison.Ordinal);
+        Assert.StartsWith("QuickCap 2.2", CliArguments.FormatVersion(), StringComparison.Ordinal);
         string helpText = CliArguments.FormatHelp();
         Assert.Contains("--help", helpText, StringComparison.Ordinal);
         Assert.Contains("--version", helpText, StringComparison.Ordinal);
         Assert.Contains("--diagnostics", helpText, StringComparison.Ordinal);
         Assert.Contains("--portable", helpText, StringComparison.Ordinal);
-        Assert.Contains("--lang", helpText, StringComparison.Ordinal);
+        Assert.Contains("--lang <en|tr|de|auto>", helpText, StringComparison.Ordinal);
     }
 
     [Fact]
     public void CliArguments_BuildDiagnosticsReport_ProducesValidJsonMatchingEncoderSchema()
     {
-        var settings = new AppSettings { Language = "tr" };
+        var settings = new AppSettings
+        {
+            Language = "de",
+            FilenameTemplate = "Clip_{date}_{app}",
+            MaxStorageMb = 2048,
+            AutoCleanupOldRecordings = true
+        };
         settings.EnsureDefaults();
 
         var encoders = new List<EncoderInfo>
@@ -243,13 +335,16 @@ public sealed class LocalizationAndCliTests : IDisposable
         JsonElement root = doc.RootElement;
 
         Assert.Equal(JsonValueKind.Object, root.ValueKind);
-        Assert.False(string.IsNullOrWhiteSpace(root.GetProperty("version").GetString()));
+        Assert.StartsWith("2.2", root.GetProperty("version").GetString(), StringComparison.Ordinal);
         Assert.False(string.IsNullOrWhiteSpace(root.GetProperty("osDescription").GetString()));
         Assert.False(string.IsNullOrWhiteSpace(root.GetProperty("runtimeDescription").GetString()));
         Assert.False(string.IsNullOrWhiteSpace(root.GetProperty("processArchitecture").GetString()));
         Assert.Equal(JsonValueKind.False, root.GetProperty("portableMode").ValueKind);
-        Assert.Equal("tr", root.GetProperty("configuredLanguage").GetString());
-        Assert.Equal("tr", root.GetProperty("effectiveLanguage").GetString());
+        Assert.Equal("Clip_{date}_{app}", root.GetProperty("filenameTemplate").GetString());
+        Assert.Equal(2048, root.GetProperty("maxStorageMb").GetInt32());
+        Assert.True(root.GetProperty("autoCleanupOldRecordings").GetBoolean());
+        Assert.Equal("de", root.GetProperty("configuredLanguage").GetString());
+        Assert.Equal("de", root.GetProperty("effectiveLanguage").GetString());
         Assert.False(string.IsNullOrWhiteSpace(root.GetProperty("ffmpegPath").GetString()));
         Assert.True(root.GetProperty("ffmpegAvailable").ValueKind is JsonValueKind.True or JsonValueKind.False);
         Assert.True(root.GetProperty("workingSetMb").GetDouble() >= 0.0);

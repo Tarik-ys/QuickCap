@@ -13,7 +13,7 @@
     <RetainVMGarbageCollection>false</RetainVMGarbageCollection>
     <GarbageCollectionAdaptationMode>1</GarbageCollectionAdaptationMode>
     <DefaultItemExcludes>$(DefaultItemExcludes);QuickCap.Tests/**;QuickCap.Tests\**;scripts/**;docs/**</DefaultItemExcludes>
-    <Version>2.1.0</Version>
+    <Version>2.2.0</Version>
     <Authors>Tarik-ys</Authors>
     <Description>Ultra-lightweight, GPU-accelerated Windows screen recorder, Instant Replay buffer, and live annotation tool.</Description>
     <RepositoryUrl>https://github.com/Tarik-ys/QuickCap</RepositoryUrl>

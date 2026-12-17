@@ -8,6 +8,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using QuickCap.Models;
 using QuickCap.Native;
+using QuickCap.Services;
 
 namespace QuickCap.UI;
 
@@ -118,10 +119,10 @@ public sealed class AnnotationOverlayForm : Form
 			Rectangle rectangle = DarkTheme.GetActiveWorkingArea();
 			Location = new Point(rectangle.Left + (rectangle.Width - Width) / 2, rectangle.Bottom - 74);
 			int x = 12;
-			AddToolButton(VectorIcon.Pen, "Kalem", AnnotationTool.Pen, ref x);
-			AddToolButton(VectorIcon.Highlighter, "Vurgulayıcı", AnnotationTool.Highlighter, ref x);
-			AddToolButton(VectorIcon.Arrow, "Ok", AnnotationTool.Arrow, ref x);
-			AddToolButton(VectorIcon.Rectangle, "Kutu", AnnotationTool.Rectangle, ref x);
+			AddToolButton(VectorIcon.Pen, LocalizationService.T("annotation.tool.pen"), AnnotationTool.Pen, ref x);
+			AddToolButton(VectorIcon.Highlighter, LocalizationService.T("annotation.tool.highlighter"), AnnotationTool.Highlighter, ref x);
+			AddToolButton(VectorIcon.Arrow, LocalizationService.T("annotation.tool.arrow"), AnnotationTool.Arrow, ref x);
+			AddToolButton(VectorIcon.Rectangle, LocalizationService.T("annotation.tool.rectangle"), AnnotationTool.Rectangle, ref x);
 			x += 12;
 			foreach (Color color in palette)
 			{
@@ -141,17 +142,17 @@ public sealed class AnnotationOverlayForm : Form
 				x += 31;
 			}
 			x += 12;
-			CreateActionBtn(VectorIcon.Undo, "Geri Al (Ctrl+Z)", ref x).Click += (object? _, EventArgs _) =>
+			CreateActionBtn(VectorIcon.Undo, LocalizationService.T("annotation.action.undo"), ref x).Click += (object? _, EventArgs _) =>
 			{
 				UndoRequested?.Invoke();
 				Owner?.Activate();
 			};
-			CreateActionBtn(VectorIcon.Trash, "Tümünü Temizle", ref x).Click += (object? _, EventArgs _) =>
+			CreateActionBtn(VectorIcon.Trash, LocalizationService.T("annotation.action.clear"), ref x).Click += (object? _, EventArgs _) =>
 			{
 				ClearRequested?.Invoke();
 				Owner?.Activate();
 			};
-			CreateActionBtn(VectorIcon.Close, "Çizimi Kapat (Esc)", ref x, DarkTheme.AccentRed).Click += (object? _, EventArgs _) =>
+			CreateActionBtn(VectorIcon.Close, LocalizationService.T("annotation.action.close"), ref x, DarkTheme.AccentRed).Click += (object? _, EventArgs _) =>
 			{
 				CloseRequested?.Invoke();
 			};
