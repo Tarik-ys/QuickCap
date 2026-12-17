@@ -1,0 +1,31 @@
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+insert_final_newline = true
+
+[*.{cs,csproj,sln,props,targets}]
+indent_style = space
+indent_size = 4
+
+[*.cs]
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+dotnet_sort_system_directives_first = true
+
+[*.{yml,yaml,json,md,html,css,js,svg}]
+indent_style = space
+indent_size = 2
+end_of_line = lf
+
+[*.ps1]
+charset = utf-8
+end_of_line = crlf
+
+[*.md]
+trim_trailing_whitespace = false

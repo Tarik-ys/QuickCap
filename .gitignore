@@ -1,0 +1,36 @@
+# Build outputs
+bin/
+obj/
+publish/
+publish-smoke/
+out/
+
+# Local runtime & bundled FFmpeg binaries
+ffmpeg/
+data/
+portable.flag
+
+# Binaries & archives
+*.exe
+*.dll
+*.pdb
+*.zip
+*.7z
+
+# Visual Studio / IDE / user files
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# Test results & coverage
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+# OS files
+.DS_Store
+Thumbs.db

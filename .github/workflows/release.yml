@@ -1,0 +1,80 @@
+name: Release QuickCap
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and publish (e.g. v2.1.0)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & Publish Windows Release Artifacts
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK 8.0.x
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Resolve release tag
+        id: meta
+        shell: pwsh
+        run: |
+          $tag = "${{ inputs.tag }}"
+          if ([string]::IsNullOrWhiteSpace($tag)) {
+            $tag = "${{ github.ref_name }}"
+          }
+          if ($tag -eq "main" -or [string]::IsNullOrWhiteSpace($tag)) {
+            [xml]$csproj = Get-Content QuickCap.csproj
+            $ver = @($csproj.Project.PropertyGroup.Version | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })[0]
+            $tag = "v$ver"
+          }
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Download FFmpeg binary
+        shell: pwsh
+        run: pwsh -File scripts/download-ffmpeg.ps1
+
+      - name: Run xUnit tests
+        env:
+          QUICKCAP_REQUIRE_FFMPEG: "1"
+        run: dotnet test QuickCap.sln -c Release --verbosity normal
+
+      - name: Build Self-Contained Portable ZIP
+        shell: pwsh
+        run: pwsh -File scripts/publish-portable.ps1 -Version "${{ steps.meta.outputs.tag }}"
+
+      - name: Build Framework-Dependent Slim ZIP
+        shell: pwsh
+        run: pwsh -File scripts/publish-portable.ps1 -Slim -Version "${{ steps.meta.outputs.tag }}"
+
+      - name: Generate combined SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $zips = Get-ChildItem -Path "publish" -Filter "*.zip" | Sort-Object Name
+          $lines = foreach ($zip in $zips) {
+            $hash = (Get-FileHash -Path $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($zip.Name)"
+          }
+          $lines | Set-Content -Path "publish/SHA256SUMS.txt" -Encoding UTF8
+          Get-Content "publish/SHA256SUMS.txt"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          files: |
+            publish/QuickCap-*-win-x64-*.zip
+            publish/SHA256SUMS.txt

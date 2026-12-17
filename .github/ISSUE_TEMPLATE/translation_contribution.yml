@@ -1,0 +1,57 @@
+name: Translation Contribution
+description: Contribute a new UI language or improve existing translations in LocalizationService.cs.
+title: "[Translation]: "
+labels: ["localization", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping make QuickCap accessible to more users! Translations live in `QuickCap/Services/LocalizationService.cs`.
+
+  - type: input
+    id: language_code
+    attributes:
+      label: Language Name & Code
+      description: Specify the language name and ISO 639-1 / BCP-47 code.
+      placeholder: "e.g. German (de) or Japanese (ja)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: contribution_type
+    attributes:
+      label: Contribution Type
+      options:
+        - Add a new UI language to LocalizationService.cs
+        - Improve or fix existing English (en) / Turkish (tr) strings
+        - Documentation / README / website translation
+    validations:
+      required: true
+
+  - type: dropdown
+    id: fluency
+    attributes:
+      label: Fluency Level
+      options:
+        - Native speaker
+        - Fluent / Professional proficiency
+        - Community review requested
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Translation Scope & Notes
+      description: List any UI areas, formatting placeholders (`{0}`, `{1}`), or layout width considerations you encountered.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Translation Checklist
+      options:
+        - label: Verified all keys match the base English (`en`) dictionary in `LocalizationService.cs`
+        - label: Preserved all format placeholders (e.g. `{0}`, `{1}`) and hotkey shortcut semantics
+        - label: Checked `CONTRIBUTING.md` guidelines for adding languages

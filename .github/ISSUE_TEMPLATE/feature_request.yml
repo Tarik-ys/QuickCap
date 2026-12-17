@@ -1,0 +1,50 @@
+name: Feature Request
+description: Suggest an enhancement, capture workflow improvement, or new post-capture tool.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        QuickCap aims to stay ultra-lightweight (~20-30 MB idle RAM) and dependency-free. Tell us how your idea fits into that philosophy!
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Feature Area
+      options:
+        - Capture Backend / Encoders
+        - Instant Replay
+        - Audio / Multi-Track / Filters
+        - Live Annotation / Overlays
+        - Post-Capture Tools / Gallery
+        - CLI / Automation / Portable Mode
+        - UI / UX / Accessibility
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: What workflow problem are you trying to solve?
+      placeholder: "When recording tutorials on high-DPI displays..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the feature or behavior you would like to see.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Have you tried any workarounds, existing settings, or CLI flags?
+    validations:
+      required: false

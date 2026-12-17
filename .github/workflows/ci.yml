@@ -1,0 +1,66 @@
+name: Windows CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build, Test & Smoke Publish (windows-latest)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK 8.0.x
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore solution dependencies
+        run: dotnet restore QuickCap.sln
+
+      - name: Build solution (Release)
+        run: dotnet build QuickCap.sln -c Release --no-restore
+
+      - name: Cache FFmpeg binary
+        id: cache-ffmpeg
+        uses: actions/cache@v4
+        with:
+          path: ffmpeg
+          key: ${{ runner.os }}-ffmpeg-release-essentials-v1
+
+      - name: Ensure FFmpeg binary is present
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "ffmpeg/ffmpeg.exe")) {
+            pwsh -File scripts/download-ffmpeg.ps1
+          }
+
+      - name: Run xUnit tests
+        env:
+          QUICKCAP_REQUIRE_FFMPEG: "1"
+        run: dotnet test QuickCap.sln -c Release --no-build --verbosity normal --logger "trx;LogFileName=test-results.trx"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: "**/TestResults/*.trx"
+          if-no-files-found: warn
+
+      - name: Restore win-x64 publish runtime graph
+        run: dotnet restore QuickCap.csproj -r win-x64
+
+      - name: Smoke publish check (win-x64 slim)
+        run: dotnet publish QuickCap.csproj -c Release -r win-x64 --self-contained false --no-restore -o publish-smoke

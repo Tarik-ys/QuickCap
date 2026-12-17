@@ -1,0 +1,119 @@
+name: Bug Report
+description: Report a crash, recording issue, audio problem, or UI bug in QuickCap.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping improve QuickCap! Please share your environment details and diagnostics below so we can reproduce and resolve the issue quickly.
+
+  - type: dropdown
+    id: windows_version
+    attributes:
+      label: Windows Version
+      description: Select the Windows version where the issue occurred.
+      options:
+        - Windows 11 (24H2)
+        - Windows 11 (23H2 / 22H2)
+        - Windows 10 (22H2)
+        - Windows 10 (Older / LTSC)
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: app_version
+    attributes:
+      label: QuickCap Version & Distribution
+      description: Include the version and whether you run the Portable ZIP, Slim ZIP, or a source build.
+      placeholder: "e.g. v2.1.0 Portable ZIP"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: gpu_vendor
+    attributes:
+      label: GPU / Hardware Encoder
+      description: Which GPU vendor is installed on your machine?
+      options:
+        - NVIDIA (NVENC)
+        - AMD (AMF)
+        - Intel (QuickSync / QSV)
+        - CPU only (libx264 / libx265)
+        - Hybrid / Multi-GPU Laptop
+        - Unknown
+    validations:
+      required: true
+
+  - type: dropdown
+    id: feature_area
+    attributes:
+      label: Affected Area
+      options:
+        - Full Screen Recording
+        - Region Recording
+        - Window Recording
+        - Quick GIF Recording
+        - Region Screenshot
+        - Instant Replay Buffer
+        - System / Microphone Audio & Noise Gate
+        - Live Annotation Overlay
+        - Keystroke & Click Overlay
+        - Post-Capture Tools / Gallery
+        - Settings / Tray / Localization / CLI
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Output of `QuickCap.exe --diagnostics`
+      description: |
+        Run `QuickCap.exe --diagnostics` in PowerShell or Command Prompt and paste the JSON output here (you may redact local file paths if needed).
+      render: json
+      placeholder: |
+        {
+          "appName": "QuickCap",
+          "version": "2.1.0",
+          "osDescription": "Microsoft Windows 10.0.22631",
+          "portableMode": true,
+          "configuredLanguage": "auto",
+          "effectiveLanguage": "en",
+          "ffmpegAvailable": true,
+          "detectedEncoders": [
+            { "codecName": "h264_nvenc", "isHardware": true }
+          ],
+          "workingSetMb": 24.5
+        }
+    validations:
+      required: false
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Clear, numbered steps to trigger the issue.
+      placeholder: |
+        1. Launch QuickCap and open Settings
+        2. Enable Instant Replay (30s)
+        3. Press Ctrl+Shift+B to save replay
+    validations:
+      required: true
+
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected vs. Actual Behavior
+      description: Describe what you expected to happen and what actually happened instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or Error Messages (Optional)
+      description: Paste any relevant lines from `%APPDATA%\QuickCap\logs` (or `.\data\logs` in portable mode) or FFmpeg error messages.
+      render: text
+    validations:
+      required: false
