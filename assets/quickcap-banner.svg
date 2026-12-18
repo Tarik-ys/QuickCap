@@ -1,167 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-labelledby="quickcapBannerTitle quickcapBannerDesc">
-  <title id="quickcapBannerTitle">QuickCap v2.2 — Ultra-Lightweight, GPU-Accelerated Windows Screen Recorder</title>
-  <desc id="quickcapBannerDesc">Open-source QuickCap v2.2 banner featuring ~25 MB idle RAM, NVENC, AMF, QSV, and CPU encoders, EN/TR/DE localization, Audio Extract, Instant Replay, Zero Telemetry, and MIT Open Source license.</desc>
-  <defs>
-    <linearGradient id="bgObsidian" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0b1120"/>
-      <stop offset="55%" stop-color="#0d1527"/>
-      <stop offset="100%" stop-color="#0f172a"/>
-    </linearGradient>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 220" width="1200" height="220" role="img" aria-labelledby="title desc">
+  <title id="title">QuickCap v2.2.0</title>
+  <desc id="desc">Lightweight, GPU-accelerated Windows screen recorder and instant replay utility.</desc>
 
-    <linearGradient id="brandAccent" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#22d3ee"/>
-      <stop offset="100%" stop-color="#10b981"/>
-    </linearGradient>
+  <!-- Flat GitHub-dark surface with 1px hairline border -->
+  <rect x="0.5" y="0.5" width="1199" height="219" rx="8" fill="#0d1117" stroke="#21262d" stroke-width="1"/>
 
-    <linearGradient id="frameBorderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.7"/>
-      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.25"/>
-      <stop offset="100%" stop-color="#10b981" stop-opacity="0.7"/>
-    </linearGradient>
-
-    <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#22d3ee"/>
-      <stop offset="50%" stop-color="#06b6d4"/>
-      <stop offset="100%" stop-color="#10b981"/>
-    </linearGradient>
-
-    <radialGradient id="cyanAura" cx="16%" cy="50%" r="42%">
-      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.20"/>
-      <stop offset="55%" stop-color="#0ea5e9" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#0b1120" stop-opacity="0"/>
-    </radialGradient>
-
-    <radialGradient id="emeraldAura" cx="85%" cy="22%" r="40%">
-      <stop offset="0%" stop-color="#10b981" stop-opacity="0.16"/>
-      <stop offset="60%" stop-color="#10b981" stop-opacity="0.04"/>
-      <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
-    </radialGradient>
-
-    <radialGradient id="recHalo" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#10b981" stop-opacity="0.85"/>
-      <stop offset="45%" stop-color="#22d3ee" stop-opacity="0.35"/>
-      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
-    </radialGradient>
-
-    <pattern id="subtleGrid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#334155" stroke-width="1" stroke-opacity="0.32"/>
-    </pattern>
-
-    <radialGradient id="gridFade" cx="50%" cy="50%" r="65%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
-      <stop offset="75%" stop-color="#ffffff" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.08"/>
-    </radialGradient>
-
-    <mask id="gridMask">
-      <rect width="1200" height="320" fill="url(#gridFade)"/>
-    </mask>
-
-    <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="4" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-  </defs>
-
-  <!-- Base Dark Obsidian Canvas -->
-  <rect width="1200" height="320" rx="18" fill="url(#bgObsidian)"/>
-  <rect width="1200" height="320" rx="18" fill="url(#subtleGrid)" mask="url(#gridMask)"/>
-  <rect width="1200" height="320" rx="18" fill="url(#cyanAura)"/>
-  <rect width="1200" height="320" rx="18" fill="url(#emeraldAura)"/>
-  <rect x="1" y="1" width="1198" height="318" rx="17" fill="none" stroke="#1e293b" stroke-width="1.5"/>
-
-  <!-- Decorative Accent Hairlines -->
-  <line x1="312" y1="36" x2="1136" y2="36" stroke="#1e293b" stroke-width="1"/>
-  <line x1="312" y1="284" x2="1136" y2="284" stroke="#1e293b" stroke-width="1"/>
-
-  <!-- Left Stylized Capture Frame + Record Indicator + Waveform Icon -->
-  <g transform="translate(68, 66)">
-    <!-- Outer Capture Frame Card -->
-    <rect x="0" y="0" width="204" height="188" rx="20" fill="#070c17" fill-opacity="0.92" stroke="url(#frameBorderGrad)" stroke-width="1.5"/>
-
-    <!-- Stylized Corner Crop Brackets -->
-    <path d="M 18 34 L 18 18 L 34 18" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 170 18 L 186 18 L 186 34" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 18 154 L 18 170 L 34 170" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 170 170 L 186 170 L 186 154" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-
-    <!-- Inner HUD Status Strip -->
-    <rect x="26" y="28" width="152" height="30" rx="8" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
-    <circle cx="44" cy="43" r="11" fill="url(#recHalo)"/>
-    <circle cx="44" cy="43" r="5" fill="#10b981" filter="url(#softGlow)"/>
-    <text x="58" y="47" fill="#e2e8f0" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="0.6">REC 00:14</text>
-    <text x="168" y="47" text-anchor="end" fill="#38bdf8" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="10.5" font-weight="700">60 FPS</text>
-
-    <!-- Stylized Lens / Record Core -->
-    <circle cx="102" cy="96" r="27" fill="#0b1324" stroke="#1e293b" stroke-width="1.5"/>
-    <circle cx="102" cy="96" r="20" fill="none" stroke="url(#brandAccent)" stroke-width="2.5" stroke-dasharray="84 18" stroke-linecap="round"/>
-    <circle cx="102" cy="96" r="9" fill="url(#brandAccent)" filter="url(#softGlow)"/>
-
-    <!-- Audio Waveform Bars -->
-    <g fill="url(#waveGrad)">
-      <rect x="34" y="144" width="5" height="12" rx="2.5" opacity="0.45"/>
-      <rect x="44" y="139" width="5" height="22" rx="2.5" opacity="0.65"/>
-      <rect x="54" y="135" width="5" height="30" rx="2.5" opacity="0.85"/>
-      <rect x="64" y="141" width="5" height="18" rx="2.5" opacity="0.75"/>
-      <rect x="74" y="133" width="5" height="34" rx="2.5"/>
-      <rect x="84" y="137" width="5" height="26" rx="2.5" opacity="0.9"/>
-      <rect x="94" y="131" width="5" height="38" rx="2.5"/>
-      <rect x="104" y="134" width="5" height="32" rx="2.5" opacity="0.95"/>
-      <rect x="114" y="138" width="5" height="24" rx="2.5" opacity="0.85"/>
-      <rect x="124" y="133" width="5" height="34" rx="2.5"/>
-      <rect x="134" y="140" width="5" height="20" rx="2.5" opacity="0.75"/>
-      <rect x="144" y="136" width="5" height="28" rx="2.5" opacity="0.85"/>
-      <rect x="154" y="141" width="5" height="18" rx="2.5" opacity="0.65"/>
-      <rect x="164" y="145" width="5" height="10" rx="2.5" opacity="0.45"/>
-    </g>
+  <!-- Minimal monochrome camera-frame vector mark -->
+  <g transform="translate(64, 52)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 1 9 L 1 4 A 3 3 0 0 1 4 1 L 9 1" stroke="#f0f6fc" stroke-width="1.75"/>
+    <path d="M 27 1 L 32 1 A 3 3 0 0 1 35 4 L 35 9" stroke="#f0f6fc" stroke-width="1.75"/>
+    <path d="M 35 21 L 35 26 A 3 3 0 0 1 32 29 L 27 29" stroke="#f0f6fc" stroke-width="1.75"/>
+    <path d="M 9 29 L 4 29 A 3 3 0 0 1 1 26 L 1 21" stroke="#f0f6fc" stroke-width="1.75"/>
+    <circle cx="18" cy="15" r="5" stroke="#8b949e" stroke-width="1.5"/>
+    <circle cx="18" cy="15" r="1.5" fill="#f0f6fc" stroke="none"/>
   </g>
 
-  <!-- Right Typography & Feature Badges -->
-  <g>
-    <!-- Eyebrow Metadata & Version Pill -->
-    <circle cx="318" cy="79" r="4.5" fill="#22d3ee" filter="url(#softGlow)"/>
-    <text x="332" y="83" fill="#38bdf8" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="700" letter-spacing="1.2">WINDOWS 10 / 11  ·  .NET 8 WINFORMS  ·  NVENC · AMF · QSV</text>
+  <!-- Wordmark -->
+  <text x="116" y="79" fill="#f0f6fc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="34" font-weight="600" letter-spacing="-0.8">QuickCap</text>
 
-    <rect x="1048" y="64" width="88" height="28" rx="14" fill="#0d1e33" stroke="url(#brandAccent)" stroke-width="1.4"/>
-    <circle cx="1067" cy="78" r="3.5" fill="#22d3ee"/>
-    <text x="1100" y="82.5" text-anchor="middle" fill="#f8fafc" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12.5" font-weight="700">v2.2</text>
+  <!-- Subtle mono version tag -->
+  <rect x="1068" y="55" width="68" height="26" rx="4" fill="#0d1117" stroke="#21262d" stroke-width="1"/>
+  <text x="1102" y="72.5" text-anchor="middle" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="500">v2.2.0</text>
 
-    <!-- Main Wordmark -->
-    <text x="312" y="148" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="62" font-weight="800" letter-spacing="-1.5">Quick<tspan fill="url(#brandAccent)">Cap</tspan></text>
+  <!-- Restrained subtitle -->
+  <text x="64" y="122" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="17" font-weight="400">Lightweight, GPU-accelerated Windows screen recorder and instant replay utility.</text>
 
-    <!-- Subtitle -->
-    <text x="312" y="190" fill="#cbd5e1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="500" letter-spacing="-0.2">Ultra-Lightweight, GPU-Accelerated Windows Screen Recorder</text>
+  <!-- Hairline divider -->
+  <line x1="64" y1="154" x2="1136" y2="154" stroke="#21262d" stroke-width="1"/>
 
-    <!-- Pill Badges Row -->
-    <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600">
-      <!-- Pill 1: ~25 MB Idle RAM -->
-      <rect x="312" y="220" width="150" height="34" rx="17" fill="#0f2429" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.2"/>
-      <circle cx="328" cy="237" r="4" fill="#10b981"/>
-      <text x="394" y="241.5" text-anchor="middle" fill="#a7f3d0">~25 MB Idle RAM</text>
-
-      <!-- Pill 2: EN · TR · DE -->
-      <rect x="472" y="220" width="112" height="34" rx="17" fill="#0d1e33" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="1.2"/>
-      <text x="528" y="241.5" text-anchor="middle" fill="#bae6fd">EN · TR · DE</text>
-
-      <!-- Pill 3: Audio Extract -->
-      <rect x="594" y="220" width="122" height="34" rx="17" fill="#111c33" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1.2"/>
-      <text x="655" y="241.5" text-anchor="middle" fill="#e0f2fe">Audio Extract</text>
-
-      <!-- Pill 4: Instant Replay -->
-      <rect x="726" y="220" width="124" height="34" rx="17" fill="#0d1e33" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2"/>
-      <text x="788" y="241.5" text-anchor="middle" fill="#bae6fd">Instant Replay</text>
-
-      <!-- Pill 5: Zero Telemetry -->
-      <rect x="860" y="220" width="128" height="34" rx="17" fill="#0f2429" stroke="#10b981" stroke-opacity="0.48" stroke-width="1.2"/>
-      <text x="924" y="241.5" text-anchor="middle" fill="#d1fae5">Zero Telemetry</text>
-
-      <!-- Pill 6: MIT Open Source -->
-      <rect x="998" y="220" width="138" height="34" rx="17" fill="#131c31" stroke="#64748b" stroke-opacity="0.55" stroke-width="1.2"/>
-      <text x="1067" y="241.5" text-anchor="middle" fill="#e2e8f0">MIT Open Source</text>
-    </g>
-  </g>
+  <!-- Calm footer meta -->
+  <text x="64" y="182" xml:space="preserve" fill="#6e7681" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400">~25 MB idle RAM  &#183;  NVENC / AMF / QSV / x264  &#183;  EN / TR / DE  &#183;  MIT</text>
+  <text x="1136" y="182" xml:space="preserve" text-anchor="end" fill="#6e7681" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400">Windows 10 / 11  &#183;  .NET 8</text>
 </svg>
