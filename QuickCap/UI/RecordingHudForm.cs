@@ -19,6 +19,10 @@ public sealed class RecordingHudForm : Form
 
 	private readonly Label _timerLabel;
 
+	private readonly Label _remainingLabel;
+
+	private readonly Func<TimeSpan?>? _remainingProvider;
+
 	private readonly ModernButton _pauseBtn;
 
 	private readonly ModernButton _micBtn;
@@ -65,9 +69,10 @@ public sealed class RecordingHudForm : Form
 
 	public event Action? StopClicked;
 
-	public RecordingHudForm(Func<TimeSpan> elapsedProvider, bool initialMicMuted, bool annotationActive, bool keystrokeActive)
+	public RecordingHudForm(Func<TimeSpan> elapsedProvider, bool initialMicMuted, bool annotationActive, bool keystrokeActive, Func<TimeSpan?>? remainingProvider = null)
 	{
 		_elapsedProvider = elapsedProvider;
+		_remainingProvider = remainingProvider;
 		_micMuted = initialMicMuted;
 		_annotationActive = annotationActive;
 		_keystrokeActive = keystrokeActive;
@@ -108,6 +113,19 @@ public sealed class RecordingHudForm : Form
 			Cursor = Cursors.SizeAll
 		};
 		_timerLabel.MouseDown += OnDragMouseDown;
+		_remainingLabel = new Label
+		{
+			Text = string.Empty,
+			ForeColor = DarkTheme.TextMuted,
+			Font = DarkTheme.FontSmall,
+			AutoSize = false,
+			Size = new Size(78, 14),
+			Location = new Point(42, 33),
+			TextAlign = ContentAlignment.TopLeft,
+			Visible = false,
+			Cursor = Cursors.SizeAll
+		};
+		_remainingLabel.MouseDown += OnDragMouseDown;
 		int num = 128;
 		_pauseBtn = CreateHudIconButton(VectorIcon.Pause, LocalizationService.T("hud.pause_resume"), num);
 		_pauseBtn.Click += (object? _, EventArgs _) =>
@@ -151,7 +169,7 @@ public sealed class RecordingHudForm : Form
 		{
 			StopClicked?.Invoke();
 		};
-		Controls.AddRange(new Control[7] { _statusStrip, _timerLabel, _pauseBtn, _micBtn, _drawBtn, _keysBtn, _stopBtn });
+		Controls.AddRange(new Control[8] { _remainingLabel, _statusStrip, _timerLabel, _pauseBtn, _micBtn, _drawBtn, _keysBtn, _stopBtn });
 		ResumeLayout(performLayout: true);
 		MouseDown += OnDragMouseDown;
 		ApplyButtonVisuals();
@@ -248,11 +266,32 @@ public sealed class RecordingHudForm : Form
 			_lastDisplayedSeconds = totalSeconds;
 			_timerLabel.Text = $"{(int)timeSpan.TotalHours:D2}:{timeSpan.Minutes:D2}:{timeSpan.Seconds:D2}";
 		}
+		UpdateRemainingReadout();
 		if (_state == RecordingState.Recording)
 		{
 			_pulseOn = !_pulseOn;
 			_statusStrip.Invalidate();
 		}
+	}
+
+	private void UpdateRemainingReadout()
+	{
+		TimeSpan? remaining = _remainingProvider?.Invoke();
+		if (!remaining.HasValue)
+		{
+			if (_remainingLabel.Visible)
+			{
+				_remainingLabel.Visible = false;
+				_timerLabel.Height = 48;
+			}
+			return;
+		}
+		if (!_remainingLabel.Visible)
+		{
+			_timerLabel.Height = 34;
+			_remainingLabel.Visible = true;
+		}
+		_remainingLabel.Text = LocalizationService.T("hud.remaining", RecordingTimerService.FormatRemaining(remaining.Value));
 	}
 
 	public void UpdateState(RecordingState state)

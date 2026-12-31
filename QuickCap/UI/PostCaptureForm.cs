@@ -298,7 +298,8 @@ public sealed class PostCaptureForm : Form
 			new PresetItem(CompressionPreset.Discord10MB, "discord10mb", LocalizationService.T("post.compress.discord10")),
 			new PresetItem(CompressionPreset.Discord25MB, "discord25mb", LocalizationService.T("post.compress.discord25")),
 			new PresetItem(CompressionPreset.WebWhatsApp720p, "720p", LocalizationService.T("post.compress.whatsapp")),
-			new PresetItem(CompressionPreset.HighEfficiency, "compact", LocalizationService.T("post.compress.compact"))
+			new PresetItem(CompressionPreset.HighEfficiency, "compact", LocalizationService.T("post.compress.compact")),
+			new PresetItem(CompressionPreset.WebmVp9, "webm", LocalizationService.T("post.compress.webm"))
 		});
 		_compressPresetCombo.SelectedIndex = 0;
 		ModernButton modernButton7 = ModernButton.CreateAccent(LocalizationService.T("post.compress_btn"), DarkTheme.AccentPurple, VectorIcon.Compress, 136, 34);
@@ -704,7 +705,7 @@ public sealed class PostCaptureForm : Form
 			?? new PresetItem(CompressionPreset.Discord8MB, "discord8mb", string.Empty);
 		string directoryName = Path.GetDirectoryName(_currentFilePath) ?? Environment.CurrentDirectory;
 		string fileNameWithoutExtension = Path.GetFileNameWithoutExtension(_currentFilePath);
-		string outPath = BuildUniqueOutputPath(directoryName, fileNameWithoutExtension, selected.Suffix, ".mp4");
+		string outPath = BuildUniqueOutputPath(directoryName, fileNameWithoutExtension, selected.Suffix, selected.Preset == CompressionPreset.WebmVp9 ? ".webm" : ".mp4");
 		await ExecuteMediaJobAsync(
 			LocalizationService.T("post.status.compressing"),
 			(IProgress<double> progress, CancellationToken ct) => _mediaTools.CompressAsync(_currentFilePath, outPath, selected.Preset, _resolvedEncoder, progress, ct),

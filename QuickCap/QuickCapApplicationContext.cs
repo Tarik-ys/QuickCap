@@ -37,6 +37,14 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 
 	private readonly ContextMenuStrip _trayMenu;
 
+	private readonly ToolStripMenuItem _profilesItem;
+
+	private readonly System.Windows.Forms.Timer _autoStopTimer;
+
+	private int? _sessionAutoStopSeconds;
+
+	private bool _autoStopNotified;
+
 	private readonly Dictionary<TrayIconStatus, Icon> _statusIcons = new Dictionary<TrayIconStatus, Icon>();
 
 	private readonly ToolStripMenuItem _statusHeaderItem;
@@ -105,7 +113,7 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 
 	private CancellationTokenSource? _idleTrimCts;
 
-	public QuickCapApplicationContext(string? languageOverride = null)
+	public QuickCapApplicationContext(string? languageOverride = null, string? profileName = null, int? durationSeconds = null)
 	{
 		AppLogger.InitSession();
 		AppLogger.Info($"FFmpeg resolved: {FfmpegLocator.FindFfmpeg()} (available={FfmpegLocator.IsAvailable()}), PortableMode={AppSettings.IsPortableMode}");
@@ -117,7 +125,25 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 			: LocalizationService.NormalizeLanguage(languageOverride);
 		LocalizationService.SetLanguage(configuredLanguage);
 		EnsureOutputDirectorySafe();
-		_recordingEngine = new RecordingEngine(_encoderDetector);
+		_sessionAutoStopSeconds = durationSeconds;
+		string? missingProfile = null;
+		if (!string.IsNullOrWhiteSpace(profileName))
+		{
+			RecordingProfile? cliProfile = RecordingProfileService.Find(_settings, profileName);
+			if (cliProfile != null)
+			{
+				RecordingProfileService.Apply(cliProfile, _settings);
+				_settings.EnsureDefaults();
+			}
+			else
+			{
+				missingProfile = profileName;
+				AppLogger.Warn($"Unknown recording profile '{profileName}' requested via --profile");
+			}
+		}
+		_autoStopTimer = new System.Windows.Forms.Timer { Interval = 500 };
+		_autoStopTimer.Tick += (_, _) => OnAutoStopTick();
+		_autoStopTimer.Start();		_recordingEngine = new RecordingEngine(_encoderDetector);
 		_instantReplayService = new InstantReplayService(_encoderDetector);
 		foreach (TrayIconStatus trayIconStatus in Enum.GetValues<TrayIconStatus>())
 		{
@@ -134,6 +160,7 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 		_pauseResumeItem = CreateMenuItem(LocalizationService.T("tray.pause"), (_, _) => RunSafeAsync(TogglePauseResumeAsync, "PauseResume"));
 		_pauseResumeItem.Visible = false;
 		_stopItem = CreateMenuItem(LocalizationService.T("tray.stop"), (_, _) => RunSafeAsync(StopRecordingAsync, "StopRecording"));
+		_profilesItem = CreateMenuItem(LocalizationService.T("tray.profiles"), null);
 		_stopItem.Visible = false;
 		_micMuteItem = CreateMenuItem(LocalizationService.T("tray.mic_on"), (_, _) => ToggleMicMute());
 		_replayToggleItem = CreateMenuItem(LocalizationService.T("tray.replay_start"), (_, _) => RunSafeAsync(ToggleInstantReplayAsync, "ToggleInstantReplay"));
@@ -155,6 +182,7 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 			_windowItem,
 			_quickGifItem,
 			_screenshotItem,
+			_profilesItem,
 			_pauseResumeItem,
 			_stopItem,
 			new ToolStripSeparator(),
@@ -196,6 +224,10 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 		RefreshTrayLocalization();
 		RegisterHotkeys(notifyOnFailure: true);
 		RunSafeAsync(InitializeBackgroundAsync, "InitializeBackground");
+		if (missingProfile != null)
+		{
+			NotifyUser(LocalizationService.T("notify.profile_missing_title"), LocalizationService.T("notify.profile_missing_body", missingProfile), ToastKind.Warning, ToolTipIcon.Warning, 4500);
+		}
 	}
 
 	private void EnsureOutputDirectorySafe()
@@ -317,6 +349,8 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 		_settingsItem.Text = LocalizationService.T("tray.settings");
 		_checkUpdatesItem.Text = LocalizationService.T("tray.check_updates");
 		_exitItem.Text = LocalizationService.T("tray.exit");
+		_profilesItem.Text = LocalizationService.T("tray.profiles");
+		RebuildProfileMenu();
 
 		string S(HotkeyAction a)
 		{
@@ -326,6 +360,69 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 			}
 			return "\t" + value.ToDisplayString();
 		}
+	}
+
+	private void RebuildProfileMenu()
+	{
+		_profilesItem.DropDownItems.Clear();
+		foreach (RecordingProfile profile in RecordingProfileService.GetAll(_settings))
+		{
+			string name = profile.Name;
+			ToolStripMenuItem item = CreateMenuItem(RecordingProfileService.GetDisplayName(profile), (_, _) => RunSafeAsync(() => SwitchProfileAsync(name), "SwitchProfile"));
+			item.Checked = string.Equals(_settings.ActiveProfileName, name, StringComparison.OrdinalIgnoreCase);
+			_profilesItem.DropDownItems.Add(item);
+		}
+	}
+
+	private async Task SwitchProfileAsync(string name)
+	{
+		if (_disposed || _isExiting)
+		{
+			return;
+		}
+		RecordingProfile? profile = RecordingProfileService.Find(_settings, name);
+		if (profile == null)
+		{
+			return;
+		}
+		AppSettings updated = _settings.Clone();
+		RecordingProfileService.Apply(profile, updated);
+		await ApplyUpdatedSettingsAsync(updated);
+		NotifyUser(LocalizationService.T("notify.profile_applied_title"), LocalizationService.T("notify.profile_applied_body", RecordingProfileService.GetDisplayName(profile)), ToastKind.Info, ToolTipIcon.Info, 2500);
+	}
+
+	private AppSettings GetStartSettings()
+	{
+		if (_sessionAutoStopSeconds is int seconds)
+		{
+			AppSettings session = _settings.Clone();
+			session.AutoStopSeconds = RecordingTimerService.NormalizeSeconds(seconds);
+			return session;
+		}
+		return _settings;
+	}
+
+	private void OnAutoStopTick()
+	{
+		if (_disposed || _isExiting)
+		{
+			return;
+		}
+		if (_recordingEngine.State == RecordingState.Idle)
+		{
+			_autoStopNotified = false;
+			return;
+		}
+		if (!_recordingEngine.IsAutoStopDue)
+		{
+			return;
+		}
+		if (!_autoStopNotified)
+		{
+			_autoStopNotified = true;
+			NotifyUser(LocalizationService.T("notify.autostop_title"), LocalizationService.T("notify.autostop_body", RecordingTimerService.FormatRemaining(TimeSpan.FromSeconds(_recordingEngine.AutoStopSeconds))), ToastKind.Info, ToolTipIcon.Info, 3000);
+		}
+		RunSafeAsync(StopRecordingAsync, "AutoStop");
 	}
 
 	private void HandleHotkey(HotkeyAction action)
@@ -475,7 +572,7 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 				await _instantReplayService.StopAsync();
 			}
 			_lastRecordingAppName = detectedApp;
-			if (await _recordingEngine.StartAsync(mode, targetRect, _settings, activeApp))
+			if (await _recordingEngine.StartAsync(mode, targetRect, GetStartSettings(), activeApp))
 			{
 				if (_settings.EnableSoundFeedback)
 				{
@@ -798,7 +895,7 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 		{
 			if (_hudForm == null || _hudForm.IsDisposed)
 			{
-				_hudForm = new RecordingHudForm(() => _recordingEngine.Elapsed, _recordingEngine.IsMicMuted, IsOverlayActive(_annotationForm), IsOverlayActive(_keystrokeForm));
+				_hudForm = new RecordingHudForm(() => _recordingEngine.Elapsed, _recordingEngine.IsMicMuted, IsOverlayActive(_annotationForm), IsOverlayActive(_keystrokeForm), () => _recordingEngine.Remaining);
 				_hudForm.PauseResumeClicked += () => RunSafeAsync(TogglePauseResumeAsync, "Hud.PauseResume");
 				_hudForm.MicMuteClicked += ToggleMicMute;
 				_hudForm.AnnotationClicked += ToggleAnnotationOverlay;
@@ -1104,6 +1201,9 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 		_settings.StartWithWindows = updated.StartWithWindows;
 		_settings.Language = updated.Language;
 		_settings.Hotkeys = updated.Hotkeys;
+		_settings.AutoStopSeconds = updated.AutoStopSeconds;
+		_settings.ActiveProfileName = updated.ActiveProfileName;
+		_settings.CustomProfiles = updated.CustomProfiles;
 		_settings.EnsureDefaults();
 		LocalizationService.SetLanguage(_settings.Language);
 		_settings.Save();
@@ -1552,6 +1652,8 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 
 			StopAllCaptureSynchronously(TimeSpan.FromSeconds(3));
 
+			_autoStopTimer.Stop();
+			_autoStopTimer.Dispose();
 			_hotkeyManager.Dispose();
 			_hudForm?.Dispose();
 			_annotationForm?.Dispose();

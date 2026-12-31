@@ -6,5 +6,6 @@ public enum CompressionPreset
 	Discord10MB,
 	Discord25MB,
 	WebWhatsApp720p,
-	HighEfficiency
+	HighEfficiency,
+	WebmVp9
 }

@@ -42,6 +42,11 @@ internal static class Program
 			WriteConsoleLine(CliArguments.FormatHelp());
 			return 0;
 		}
+		if (options.ListProfiles)
+		{
+			WriteConsoleLine(CliArguments.FormatProfileList(LoadSettingsForDiagnostics(options.LanguageOverride)));
+			return 0;
+		}
 		if (options.ShowDiagnostics)
 		{
 			AppSettings diagSettings = LoadSettingsForDiagnostics(options.LanguageOverride);
@@ -99,7 +104,7 @@ internal static class Program
 				e.SetObserved();
 			};
 
-			using QuickCapApplicationContext context = new QuickCapApplicationContext(options.LanguageOverride);
+			using QuickCapApplicationContext context = new QuickCapApplicationContext(options.LanguageOverride, options.ProfileName, options.DurationSeconds);
 			contextRef = context;
 			Application.Run(context);
 			return 0;

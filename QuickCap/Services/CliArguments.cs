@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -16,7 +17,10 @@ public sealed record CliOptions(
     bool ShowVersion,
     bool ShowDiagnostics,
     bool ForcePortable,
-    string? LanguageOverride);
+    string? LanguageOverride,
+    string? ProfileName = null,
+    bool ListProfiles = false,
+    int? DurationSeconds = null);
 
 public static class CliArguments
 {
@@ -39,6 +43,9 @@ public static class CliArguments
         bool showDiagnostics = false;
         bool forcePortable = false;
         string? languageOverride = null;
+        string? profileName = null;
+        bool listProfiles = false;
+        int? durationSeconds = null;
 
         for (int i = 0; i < args.Length; i++)
         {
@@ -76,6 +83,37 @@ public static class CliArguments
                     languageOverride = LocalizationService.NormalizeLanguage(value);
                 }
             }
+            else if (arg.Equals("--list-profiles", StringComparison.OrdinalIgnoreCase))
+            {
+                listProfiles = true;
+            }
+            else if (arg.StartsWith("--profile=", StringComparison.OrdinalIgnoreCase))
+            {
+                string value = arg.Substring("--profile=".Length).Trim();
+                profileName = value.Length > 0 ? value : null;
+            }
+            else if (arg.Equals("--profile", StringComparison.OrdinalIgnoreCase))
+            {
+                if (i + 1 < args.Length && !string.IsNullOrWhiteSpace(args[i + 1]))
+                {
+                    profileName = args[++i].Trim();
+                }
+            }
+            else if (arg.StartsWith("--duration=", StringComparison.OrdinalIgnoreCase))
+            {
+                if (RecordingTimerService.TryParseSeconds(arg.Substring("--duration=".Length), out int parsedSeconds))
+                {
+                    durationSeconds = parsedSeconds;
+                }
+            }
+            else if (arg.Equals("--duration", StringComparison.OrdinalIgnoreCase))
+            {
+                if (i + 1 < args.Length && RecordingTimerService.TryParseSeconds(args[i + 1], out int parsedSeconds))
+                {
+                    durationSeconds = parsedSeconds;
+                    i++;
+                }
+            }
             else if (arg.Equals("--lang", StringComparison.OrdinalIgnoreCase))
             {
                 if (i + 1 < args.Length && !string.IsNullOrWhiteSpace(args[i + 1]))
@@ -85,7 +123,7 @@ public static class CliArguments
             }
         }
 
-        return new CliOptions(showHelp, showVersion, showDiagnostics, forcePortable, languageOverride);
+        return new CliOptions(showHelp, showVersion, showDiagnostics, forcePortable, languageOverride, profileName, listProfiles, durationSeconds);
     }
 
     public static string GetAppVersion()
@@ -99,7 +137,7 @@ public static class CliArguments
         }
 
         Version? version = assembly.GetName().Version;
-        return version != null ? $"{version.Major}.{version.Minor}.{version.Build}" : "2.2.0";
+        return version != null ? $"{version.Major}.{version.Minor}.{version.Build}" : "2.3.0";
     }
 
     public static string FormatVersion()
@@ -122,6 +160,21 @@ public static class CliArguments
         sb.AppendLine("  --diagnostics          Print system, language, FFmpeg, and encoder diagnostics as JSON");
         sb.AppendLine("  --portable             Store settings and logs in ./data beside the executable");
         sb.AppendLine("  --lang <en|tr|de|auto> Override UI language (en, tr, de, or auto)");
+        sb.AppendLine("  --profile <name>       Start with a recording profile (Gameplay, Tutorial, BugReport, CleanScreen or custom)");
+        sb.AppendLine("  --list-profiles        List available recording profiles and exit");
+        sb.AppendLine("  --duration <sec>       Auto-stop recordings after N seconds (0 = unlimited, 10..86400)");
+        return sb.ToString().TrimEnd();
+    }
+
+    public static string FormatProfileList(AppSettings? settings)
+    {
+        StringBuilder sb = new StringBuilder();
+        foreach (RecordingProfile p in RecordingProfileService.GetAll(settings))
+        {
+            string kind = RecordingProfileService.IsBuiltInName(p.Name) ? "built-in" : "custom";
+            string stop = p.AutoStopSeconds == 0 ? "unlimited" : p.AutoStopSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture) + "s";
+            sb.AppendLine(System.FormattableString.Invariant($"{p.Name} ({kind}): {p.FrameRate} FPS, {p.Quality}, preset {p.EncoderPreset}, auto-stop {stop}"));
+        }
         return sb.ToString().TrimEnd();
     }
 
@@ -157,6 +210,9 @@ public static class CliArguments
             SettingsDirectory = AppSettings.SettingsDirectory,
             OutputDirectory = effectiveSettings.OutputDirectory,
             FilenameTemplate = filenameTemplate,
+            ActiveProfile = effectiveSettings.ActiveProfileName,
+            AutoStopSeconds = effectiveSettings.AutoStopSeconds,
+            AvailableProfiles = RecordingProfileService.GetAll(effectiveSettings).Select(p => p.Name).ToArray(),
             MaxStorageMb = effectiveSettings.MaxStorageMb,
             AutoCleanupOldRecordings = effectiveSettings.AutoCleanupOldRecordings,
             ConfiguredLanguage = configuredLanguage,

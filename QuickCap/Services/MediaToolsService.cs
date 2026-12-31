@@ -169,6 +169,11 @@ public sealed class MediaToolsService
 			string audioArgs = ((audioKbps > 0) ? FormattableString.Invariant($"-c:a aac -b:a {audioKbps}k") : "-an");
 			return FormattableString.Invariant($"-y -hide_banner -loglevel error -i \"{inputPath}\" {scaleFilter}-c:v libx264 -preset medium -b:v {videoKbps}k -maxrate {maxrateKbps}k -bufsize {bufsizeKbps}k -pix_fmt yuv420p {audioArgs} -movflags +faststart \"{outputPath}\"");
 		}
+		case CompressionPreset.WebmVp9:
+		{
+			string audioArgs = ((mediaInfo is not null && mediaInfo.HasAudio) ? "-c:a libopus -b:a 128k" : "-an");
+			return FormattableString.Invariant($"-y -hide_banner -loglevel error -i \"{inputPath}\" -vf \"scale=trunc(iw/2)*2:trunc(ih/2)*2\" -c:v libvpx-vp9 -crf 33 -b:v 0 -row-mt 1 -deadline good -cpu-used 4 -pix_fmt yuv420p {audioArgs} \"{outputPath}\"");
+		}
 		case CompressionPreset.WebWhatsApp720p:
 		{
 			string audioArgs = ((mediaInfo is not null && mediaInfo.HasAudio) ? "-c:a aac -b:a 128k" : "-an");

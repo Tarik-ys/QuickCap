@@ -197,6 +197,12 @@ public sealed class SettingsForm : Form
 
 	private readonly ModernComboBox _languageCombo;
 
+	private readonly ModernComboBox _profileCombo;
+
+	private readonly ModernNumericBox _autoStopNum;
+
+	private readonly string _initialProfileName;
+
 	private readonly ModernTextBoxHost _filenameTemplateBox;
 
 	private readonly ModernNumericBox _maxStorageNum;
@@ -446,7 +452,49 @@ public sealed class SettingsForm : Form
 		};
 		_autoCleanupToggle = AddToggle(modernCardStorage, LocalizationService.T("settings.general.auto_cleanup"), 16, 168, num - 32, _draft.AutoCleanupOldRecordings);
 		modernCardStorage.Controls.AddRange(new Control[4] { _filenameTemplateBox, tokensHintLabel, maxStorageLabel, _maxStorageNum });
-		panel2.Controls.AddRange(new Control[3] { modernCard, modernCard2, modernCardStorage });
+		_initialProfileName = _draft.ActiveProfileName ?? string.Empty;
+		ModernCard modernCardProfile = new ModernCard
+		{
+			Location = new Point(22, 752),
+			Size = new Size(num, 164),
+			Title = LocalizationService.T("settings.profile.card_title"),
+			TitleIcon = VectorIcon.Video,
+			TitleAccent = DarkTheme.AccentGreen
+		};
+		AddFieldLabel(modernCardProfile, LocalizationService.T("settings.profile.selector_label"), 16, 44);
+		_profileCombo = new ModernComboBox
+		{
+			Location = new Point(16, 65),
+			Width = num - 32
+		};
+		_profileCombo.Items.Add(new ComboItem(string.Empty, LocalizationService.T("profile.none")));
+		foreach (RecordingProfile profileOption in RecordingProfileService.GetAll(_draft))
+		{
+			_profileCombo.Items.Add(new ComboItem(profileOption.Name, RecordingProfileService.GetDisplayName(profileOption)));
+		}
+		SelectComboByValue(_profileCombo, _initialProfileName);
+		Label autoStopLabel = new Label
+		{
+			Text = LocalizationService.T("settings.autostop.label"),
+			Location = new Point(16, 112),
+			Size = new Size(num - 186, 24),
+			AutoEllipsis = true,
+			TextAlign = ContentAlignment.MiddleLeft,
+			ForeColor = DarkTheme.TextPrimary,
+			BackColor = DarkTheme.BgSurface,
+			Font = DarkTheme.FontBody
+		};
+		_autoStopNum = new ModernNumericBox
+		{
+			Location = new Point(num - 156, 108),
+			Size = new Size(140, 32),
+			Minimum = 0m,
+			Maximum = RecordingTimerService.MaxSeconds,
+			Increment = 30m,
+			Value = RecordingTimerService.NormalizeSeconds(_draft.AutoStopSeconds)
+		};
+		modernCardProfile.Controls.AddRange(new Control[3] { _profileCombo, autoStopLabel, _autoStopNum });
+		panel2.Controls.AddRange(new Control[4] { modernCard, modernCard2, modernCardStorage, modernCardProfile });
 		Panel panel3 = CreateScrollPage(panel);
 		ModernCard modernCard3 = new ModernCard
 		{
@@ -1036,6 +1084,20 @@ public sealed class SettingsForm : Form
 		if (int.TryParse(_audioBitrateCombo.SelectedItem?.ToString(), out var result6))
 		{
 			_draft.AudioBitrateKbps = result6;
+		}
+		_draft.AutoStopSeconds = RecordingTimerService.NormalizeSeconds((int)_autoStopNum.Value);
+		string selectedProfileName = GetSelectedComboValue(_profileCombo, string.Empty);
+		if (selectedProfileName.Length == 0)
+		{
+			_draft.ActiveProfileName = string.Empty;
+		}
+		else if (!string.Equals(selectedProfileName, _initialProfileName, StringComparison.OrdinalIgnoreCase))
+		{
+			RecordingProfile? chosenProfile = RecordingProfileService.Find(_draft, selectedProfileName);
+			if (chosenProfile != null)
+			{
+				RecordingProfileService.Apply(chosenProfile, _draft);
+			}
 		}
 		_draft.EnableInstantReplayOnStartup = _replayAutoStartToggle.Checked;
 		if (int.TryParse(GetSelectedComboValue(_replayDurationCombo, "30"), out var result7))

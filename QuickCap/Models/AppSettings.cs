@@ -89,6 +89,12 @@ public sealed class AppSettings
 
 	public string FilenameTemplate { get; set; } = FilenameTemplateService.DefaultTemplate;
 
+	public int AutoStopSeconds { get; set; }
+
+	public string ActiveProfileName { get; set; } = string.Empty;
+
+	public List<RecordingProfile> CustomProfiles { get; set; } = new List<RecordingProfile>();
+
 	public int MaxStorageMb { get; set; } = 0;
 
 	public bool AutoCleanupOldRecordings { get; set; } = false;
@@ -287,6 +293,9 @@ public sealed class AppSettings
 		MicNoiseGateThresholdDb = Math.Clamp(MicNoiseGateThresholdDb, -60, -15);
 		InstantReplayDurationSeconds = Math.Clamp(InstantReplayDurationSeconds, 10, 300);
 		MaxStorageMb = MaxStorageMb <= 0 ? 0 : Math.Clamp(MaxStorageMb, 100, 1_048_576);
+		AutoStopSeconds = RecordingTimerService.NormalizeSeconds(AutoStopSeconds);
+		ActiveProfileName = (ActiveProfileName ?? string.Empty).Trim();
+		CustomProfiles = RecordingProfileService.SanitizeCustomProfiles(CustomProfiles);
 		if (string.IsNullOrWhiteSpace(FilenameTemplate))
 		{
 			FilenameTemplate = FilenameTemplateService.DefaultTemplate;

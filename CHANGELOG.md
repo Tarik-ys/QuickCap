@@ -5,6 +5,19 @@ All notable changes to **QuickCap** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-12-31
+
+### Added
+- **Recording Profiles (`RecordingProfile`, `RecordingProfileService`)**: four built-in presets (`Gameplay`, `Tutorial`, `BugReport`, `CleanScreen`) covering FPS, quality, encoder speed preset, system audio, microphone, cursor capture, HUD visibility, auto-stop and filename template. Custom profiles persist in `AppSettings.CustomProfiles` (max 20) with strict validation (name/template sanitization, clamped values, built-in name protection) and size-limited JSON export/import helpers.
+- **Profile switching UI/CLI**: tray **Recording profile** submenu, Settings selector card, `--profile <name>` and `--list-profiles` CLI flags; `--diagnostics` now reports `activeProfile`, `autoStopSeconds` and `availableProfiles`.
+- **Timed Auto-Stop (`RecordingTimerService`)**: `AppSettings.AutoStopSeconds` (`0` = unlimited, positive values clamped to `10..86400`), `--duration <sec>` session override, `RecordingEngine.Remaining` / `IsAutoStopDue`, clean stop through the normal finalization path and a remaining-time readout in `RecordingHudForm`.
+- **WebM export preset (`CompressionPreset.WebmVp9`)**: `libvpx-vp9` + `libopus` (or `-an` for silent sources), even-dimension-safe scaling, invariant-culture argument building, and a new Post-Capture preset writing `.webm` files.
+- **i18n**: 17 new keys with strict `en` / `tr` / `de` key and `{0}` placeholder parity.
+- **Tests**: new `ProfilesAndTimerTests` and `RealFfmpegExportTests` (real FFmpeg WebM + MP3 export under `tr-TR`).
+
+### Changed
+- Version bumped to `2.3.0` across `QuickCap.csproj`, `AssemblyInfo.cs`, docs, banner and packaging manifests.
+- `SupportedLanguages_And_Translations_WorkForAllCoreKeys` now pins `en-US` UI culture so it no longer fails on non-English machines.
 ## [2.2.0] - 2026-12-17
 
 ### Added

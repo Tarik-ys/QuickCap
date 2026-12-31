@@ -61,6 +61,15 @@ public sealed class RecordingEngine : IDisposable
 
 	public TimeSpan Elapsed => _elapsedStopwatch.Elapsed;
 
+	/// <summary>Configured auto-stop limit in seconds for the active session (0 = unlimited).</summary>
+	public int AutoStopSeconds => _activeSettings?.AutoStopSeconds ?? 0;
+
+	/// <summary>Time left before auto-stop, or null when the session is unlimited.</summary>
+	public TimeSpan? Remaining => RecordingTimerService.GetRemaining(Elapsed, AutoStopSeconds);
+
+	/// <summary>True while recording and the configured auto-stop duration has been reached.</summary>
+	public bool IsAutoStopDue => State == RecordingState.Recording && RecordingTimerService.IsExpired(Elapsed, AutoStopSeconds);
+
 	public string? LastOutputPath { get; private set; }
 
 	public string LastErrorDetail => _lastStderr.ToString().Trim();
