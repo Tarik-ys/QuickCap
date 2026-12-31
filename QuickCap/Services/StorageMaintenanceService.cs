@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 
 namespace QuickCap.Services;
 
@@ -94,7 +93,11 @@ public static class StorageMaintenanceService
         IEnumerable<string>? excludePaths = null)
     {
         List<ScannedMediaFile> files = ScanMediaFiles(directory);
-        long totalBytes = files.Sum(static f => f.Length);
+        long totalBytes = 0L;
+        foreach (ScannedMediaFile f in files)
+        {
+            totalBytes += f.Length;
+        }
         if (files.Count == 0 || maxStorageMb <= 0)
         {
             return new StorageCleanupResult(0, 0L, totalBytes);
@@ -133,11 +136,13 @@ public static class StorageMaintenanceService
         long freedBytes = 0L;
         long remainingBytes = totalBytes;
 
-        IEnumerable<ScannedMediaFile> ordered = files
-            .OrderBy(static f => f.LastWriteUtc)
-            .ThenBy(static f => f.FullPath, StringComparer.Ordinal);
+        files.Sort(static (a, b) =>
+        {
+            int cmp = a.LastWriteUtc.CompareTo(b.LastWriteUtc);
+            return cmp != 0 ? cmp : StringComparer.Ordinal.Compare(a.FullPath, b.FullPath);
+        });
 
-        foreach (ScannedMediaFile file in ordered)
+        foreach (ScannedMediaFile file in files)
         {
             if (remainingBytes <= maxBytes)
             {
@@ -213,12 +218,20 @@ public static class StorageMaintenanceService
 
     private static MediaKind ClassifyExtension(string extension)
     {
-        return extension.ToLowerInvariant() switch
+        if (extension.Equals(".mp4", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".mkv", StringComparison.OrdinalIgnoreCase)
+            || extension.Equals(".webm", StringComparison.OrdinalIgnoreCase))
         {
-            ".mp4" or ".mkv" or ".webm" => MediaKind.Video,
-            ".gif" => MediaKind.Gif,
-            ".png" => MediaKind.Image,
-            _ => MediaKind.None
-        };
+            return MediaKind.Video;
+        }
+        if (extension.Equals(".gif", StringComparison.OrdinalIgnoreCase))
+        {
+            return MediaKind.Gif;
+        }
+        if (extension.Equals(".png", StringComparison.OrdinalIgnoreCase))
+        {
+            return MediaKind.Image;
+        }
+        return MediaKind.None;
     }
 }

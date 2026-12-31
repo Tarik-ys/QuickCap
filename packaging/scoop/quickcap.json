@@ -1,6 +1,6 @@
 {
     "$schema": "https://raw.githubusercontent.com/ScoopInstaller/Scoop/master/schema.json",
-    "version": "2.3.0",
+    "version": "2.4.0",
     "description": "Ultra-lightweight, GPU-accelerated Windows screen recorder, Instant Replay buffer, and live annotation tool.",
     "homepage": "https://tarik-ys.github.io/QuickCap/",
     "license": "MIT",
@@ -9,7 +9,7 @@
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/Tarik-ys/QuickCap/releases/download/v2.3.0/QuickCap-2.3.0-win-x64-portable.zip"
+            "url": "https://github.com/Tarik-ys/QuickCap/releases/download/v2.4.0/QuickCap-2.4.0-win-x64-portable.zip"
         }
     },
     "pre_install": [

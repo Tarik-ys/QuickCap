@@ -365,7 +365,14 @@ public sealed class EncoderDetector
 		{
 			return "Otomatik (En İyi GPU)";
 		}
-		return AllCandidates.FirstOrDefault((EncoderInfo e) => e.CodecName.Equals(codecName, StringComparison.OrdinalIgnoreCase))?.DisplayName ?? codecName;
+		foreach (EncoderInfo candidate in AllCandidates)
+		{
+			if (candidate.CodecName.Equals(codecName, StringComparison.OrdinalIgnoreCase))
+			{
+				return candidate.DisplayName;
+			}
+		}
+		return codecName;
 	}
 
 	public static string BuildVideoEncoderArgs(string codecName, QualityProfile quality, int fps, bool forReplaySegment = false, bool zeroCopyD3d11 = false, EncoderSpeedPreset speedPreset = EncoderSpeedPreset.Balanced)

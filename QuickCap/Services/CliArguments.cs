@@ -137,7 +137,7 @@ public static class CliArguments
         }
 
         Version? version = assembly.GetName().Version;
-        return version != null ? $"{version.Major}.{version.Minor}.{version.Build}" : "2.3.0";
+        return version != null ? $"{version.Major}.{version.Minor}.{version.Build}" : "2.4.0";
     }
 
     public static string FormatVersion()

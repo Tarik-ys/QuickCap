@@ -15,11 +15,12 @@ using QuickCap.Native;
 
 namespace QuickCap.Services;
 
-public sealed class InstantReplayService : IDisposable
+public sealed partial class InstantReplayService : IDisposable
 {
 	private const int SegmentSeconds = 2;
 
-	private static readonly Regex SegmentIndexRegex = new Regex(@"replay_(\d+)\.", RegexOptions.Compiled);
+	[GeneratedRegex(@"replay_(\d+)\.", RegexOptions.CultureInvariant)]
+	private static partial Regex SegmentIndexRegex();
 
 	private readonly EncoderDetector _encoderDetector;
 
@@ -404,7 +405,7 @@ public sealed class InstantReplayService : IDisposable
 
 	private static int ParseSegmentIndex(string fileName)
 	{
-		Match match = SegmentIndexRegex.Match(fileName);
+		Match match = SegmentIndexRegex().Match(fileName);
 		return (match.Success && int.TryParse(match.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int idx)) ? idx : 0;
 	}
 

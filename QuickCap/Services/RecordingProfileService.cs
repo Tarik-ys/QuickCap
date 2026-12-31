@@ -1,7 +1,9 @@
-using System;
+﻿using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using QuickCap.Models;
@@ -18,6 +20,10 @@ public static class RecordingProfileService
     public const int MaxNameLength = 40;
     public const int MaxCustomProfiles = 20;
     public const int MaxImportBytes = 16 * 1024;
+
+    private static readonly SearchValues<char> InvalidNameChars = SearchValues.Create(Path.GetInvalidFileNameChars());
+    private static readonly SearchValues<char> InvalidTemplateChars = SearchValues.Create(
+        Path.GetInvalidFileNameChars().Where(static c => c != '{' && c != '}').ToArray());
 
     private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
     {
@@ -66,7 +72,14 @@ public static class RecordingProfileService
         {
             return null;
         }
-        return profiles.FirstOrDefault(p => p != null && ToKey(p.Name) == key);
+        foreach (RecordingProfile p in profiles)
+        {
+            if (p != null && string.Equals(ToKey(p.Name), key, StringComparison.Ordinal))
+            {
+                return p;
+            }
+        }
+        return null;
     }
 
     public static IReadOnlyList<RecordingProfile> GetAll(AppSettings? settings)
@@ -164,8 +177,15 @@ public static class RecordingProfileService
         {
             return string.Empty;
         }
-        char[] invalid = Path.GetInvalidFileNameChars();
-        string cleaned = new string(name.Where(c => !char.IsControl(c) && !invalid.Contains(c)).ToArray()).Trim();
+        StringBuilder sb = new StringBuilder(Math.Min(name.Length, MaxNameLength));
+        foreach (char c in name)
+        {
+            if (!char.IsControl(c) && !InvalidNameChars.Contains(c))
+            {
+                sb.Append(c);
+            }
+        }
+        string cleaned = sb.ToString().Trim();
         return cleaned.Length > MaxNameLength ? cleaned.Substring(0, MaxNameLength).TrimEnd() : cleaned;
     }
 
@@ -175,8 +195,27 @@ public static class RecordingProfileService
         {
             return FilenameTemplateService.DefaultTemplate;
         }
-        char[] invalid = Path.GetInvalidFileNameChars().Where(c => c != '{' && c != '}').ToArray();
-        string cleaned = new string(template.Where(c => !invalid.Contains(c)).ToArray()).Trim();
+        ReadOnlySpan<char> span = template.AsSpan();
+        int firstInvalid = span.IndexOfAny(InvalidTemplateChars);
+        string cleaned;
+        if (firstInvalid < 0)
+        {
+            cleaned = template.Trim();
+        }
+        else
+        {
+            StringBuilder sb = new StringBuilder(template.Length - 1);
+            sb.Append(span.Slice(0, firstInvalid));
+            for (int i = firstInvalid + 1; i < span.Length; i++)
+            {
+                char c = span[i];
+                if (!InvalidTemplateChars.Contains(c))
+                {
+                    sb.Append(c);
+                }
+            }
+            cleaned = sb.ToString().Trim();
+        }
         if (cleaned.Length > 80)
         {
             cleaned = cleaned.Substring(0, 80);
@@ -286,6 +325,16 @@ public static class RecordingProfileService
         {
             return string.Empty;
         }
-        return new string(name.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+        Span<char> buffer = name.Length <= 128 ? stackalloc char[name.Length] : new char[name.Length];
+        int written = 0;
+        for (int i = 0; i < name.Length; i++)
+        {
+            char c = name[i];
+            if (char.IsLetterOrDigit(c))
+            {
+                buffer[written++] = char.ToLowerInvariant(c);
+            }
+        }
+        return written == 0 ? string.Empty : new string(buffer.Slice(0, written));
     }
 }

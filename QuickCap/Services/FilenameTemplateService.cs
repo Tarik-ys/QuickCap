@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -7,14 +8,14 @@ using System.Text.RegularExpressions;
 
 namespace QuickCap.Services;
 
-public static class FilenameTemplateService
+public static partial class FilenameTemplateService
 {
     public const string DefaultTemplate = "QuickCap_{date}_{time}_{mode}";
 
     public static IReadOnlyList<string> SupportedTokens { get; } =
         ["{date}", "{time}", "{datetime}", "{mode}", "{app}", "{fps}", "{encoder}"];
 
-    private static readonly HashSet<char> InvalidChars = BuildInvalidCharSet();
+    private static readonly SearchValues<char> InvalidChars = BuildInvalidCharSearchValues();
 
     private static readonly HashSet<string> ReservedWindowsNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
@@ -23,11 +24,10 @@ public static class FilenameTemplateService
         "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
     };
 
-    private static readonly Regex TokenRegex = new Regex(
-        @"\{(date|time|datetime|mode|app|fps|encoder)\}",
-        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.CultureInvariant);
+    [GeneratedRegex(@"\{(date|time|datetime|mode|app|fps|encoder)\}", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex TokenRegex();
 
-    private static HashSet<char> BuildInvalidCharSet()
+    private static SearchValues<char> BuildInvalidCharSearchValues()
     {
         var set = new HashSet<char>(Path.GetInvalidFileNameChars())
         {
@@ -37,7 +37,9 @@ public static class FilenameTemplateService
         {
             set.Add((char)i);
         }
-        return set;
+        char[] arr = new char[set.Count];
+        set.CopyTo(arr);
+        return SearchValues.Create(arr);
     }
 
     public static string SanitizeSegment(string? raw, string fallback = "clip")
@@ -71,7 +73,7 @@ public static class FilenameTemplateService
         string safeFps = Math.Max(1, fps).ToString(CultureInfo.InvariantCulture);
         string safeEncoder = SanitizeSegment(encoder, "auto");
 
-        string expanded = TokenRegex.Replace(effectiveTemplate, match =>
+        string expanded = TokenRegex().Replace(effectiveTemplate, match =>
         {
             return match.Groups[1].Value.ToLowerInvariant() switch
             {
@@ -132,16 +134,28 @@ public static class FilenameTemplateService
             return string.Empty;
         }
 
-        var sb = new StringBuilder(raw.Length);
-        foreach (char ch in raw)
+        ReadOnlySpan<char> span = raw.AsSpan();
+        int firstInvalid = span.IndexOfAny(InvalidChars);
+        string cleaned;
+        if (firstInvalid < 0)
         {
-            if (!InvalidChars.Contains(ch))
+            cleaned = raw;
+        }
+        else
+        {
+            var sb = new StringBuilder(raw.Length - 1);
+            sb.Append(span.Slice(0, firstInvalid));
+            for (int i = firstInvalid + 1; i < span.Length; i++)
             {
-                sb.Append(ch);
+                char ch = span[i];
+                if (!InvalidChars.Contains(ch))
+                {
+                    sb.Append(ch);
+                }
             }
+            cleaned = sb.ToString();
         }
 
-        string cleaned = sb.ToString();
         while (cleaned.Contains("..", StringComparison.Ordinal))
         {
             cleaned = cleaned.Replace("..", string.Empty, StringComparison.Ordinal);
@@ -167,7 +181,11 @@ public static class FilenameTemplateService
         {
             end--;
         }
-        return start > end ? string.Empty : value.Substring(start, end - start + 1);
+        if (start > end)
+        {
+            return string.Empty;
+        }
+        return start == 0 && end == value.Length - 1 ? value : value.Substring(start, end - start + 1);
     }
 
     private static string GuardReservedWindowsName(string value)

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -363,7 +363,7 @@ public sealed class ProfilesAndTimerTests
     [Fact]
     public void Version_IsBumpedTo230()
     {
-        Assert.Equal("2.3.0", CliArguments.GetAppVersion());
+        Assert.Equal("2.4.0", CliArguments.GetAppVersion());
     }
 
     [Fact]

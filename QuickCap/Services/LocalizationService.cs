@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
@@ -22,7 +23,7 @@ public static class LocalizationService
         GermanLanguage
     };
 
-    private static readonly IReadOnlyDictionary<string, string> EnglishStrings = new Dictionary<string, string>(StringComparer.Ordinal)
+    private static readonly FrozenDictionary<string, string> EnglishStrings = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["app.already_running"] = "QuickCap is already running in the background (system tray).",
 
@@ -327,9 +328,9 @@ public static class LocalizationService
         ["post.copy_failed"] = "Could not copy: {0}",
         ["post.file_copied"] = "File copied to clipboard (ready to paste with Ctrl+V).",
         ["post.file_copy_failed"] = "Could not copy file: {0}"
-    };
+    }.ToFrozenDictionary(StringComparer.Ordinal);
 
-    private static readonly IReadOnlyDictionary<string, string> TurkishStrings = new Dictionary<string, string>(StringComparer.Ordinal)
+    private static readonly FrozenDictionary<string, string> TurkishStrings = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["app.already_running"] = "QuickCap zaten arka planda (sistem tepsisinde) çalışıyor.",
 
@@ -634,9 +635,9 @@ public static class LocalizationService
         ["post.copy_failed"] = "Kopyalanamadı: {0}",
         ["post.file_copied"] = "Dosya panoya kopyalandı (Ctrl+V ile doğrudan paylaşabilirsiniz).",
         ["post.file_copy_failed"] = "Dosya kopyalanamadı: {0}"
-    };
+    }.ToFrozenDictionary(StringComparer.Ordinal);
 
-    private static readonly IReadOnlyDictionary<string, string> GermanStrings = new Dictionary<string, string>(StringComparer.Ordinal)
+    private static readonly FrozenDictionary<string, string> GermanStrings = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["app.already_running"] = "QuickCap läuft bereits im Hintergrund (Infobereich).",
 
@@ -941,7 +942,7 @@ public static class LocalizationService
         ["post.copy_failed"] = "Kopieren fehlgeschlagen: {0}",
         ["post.file_copied"] = "Datei in Zwischenablage kopiert (direkt mit Strg+V einfügen).",
         ["post.file_copy_failed"] = "Datei konnte nicht kopiert werden: {0}"
-    };
+    }.ToFrozenDictionary(StringComparer.Ordinal);
 
     public static string ConfiguredLanguage => Volatile.Read(ref _configuredLanguage);
 

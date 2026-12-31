@@ -145,10 +145,6 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 		_autoStopTimer.Tick += (_, _) => OnAutoStopTick();
 		_autoStopTimer.Start();		_recordingEngine = new RecordingEngine(_encoderDetector);
 		_instantReplayService = new InstantReplayService(_encoderDetector);
-		foreach (TrayIconStatus trayIconStatus in Enum.GetValues<TrayIconStatus>())
-		{
-			_statusIcons[trayIconStatus] = TrayIconFactory.CreateStatusIcon(trayIconStatus);
-		}
 		_trayMenu = new ContextMenuStrip();
 		DarkTheme.StyleModernMenu(_trayMenu);
 		_statusHeaderItem = CreateMenuItem(LocalizationService.T("tray.status.ready_initial"), null, enabled: false);
@@ -203,7 +199,7 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 		});
 		_trayIcon = new NotifyIcon
 		{
-			Icon = _statusIcons[TrayIconStatus.Ready],
+			Icon = GetOrCreateStatusIcon(TrayIconStatus.Ready),
 			Text = LocalizationService.T("tray.status.ready_initial"),
 			ContextMenuStrip = _trayMenu,
 			Visible = true
@@ -1028,9 +1024,19 @@ public sealed class QuickCapApplicationContext : ApplicationContext
 			key = TrayIconStatus.Ready;
 			text = LocalizationService.T("tray.status.ready", displayName);
 		}
-		_trayIcon.Icon = _statusIcons[key];
+		_trayIcon.Icon = GetOrCreateStatusIcon(key);
 		_trayIcon.Text = ((text.Length > 63) ? text.Substring(0, 63) : text);
 		_statusHeaderItem.Text = text;
+	}
+
+	internal Icon GetOrCreateStatusIcon(TrayIconStatus status)
+	{
+		if (!_statusIcons.TryGetValue(status, out Icon? icon))
+		{
+			icon = TrayIconFactory.CreateStatusIcon(status);
+			_statusIcons[status] = icon;
+		}
+		return icon;
 	}
 
 	private void OpenGalleryForm()

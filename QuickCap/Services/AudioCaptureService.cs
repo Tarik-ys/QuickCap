@@ -1,9 +1,11 @@
 using System;
 using System.Buffers;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -575,23 +577,25 @@ public sealed class AudioCaptureService : IDisposable
 		return false;
 	}
 
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static float ReadSample(byte[] buffer, int offset, WaveFormat fmt, bool isIeeeFloat)
 	{
+		ReadOnlySpan<byte> span = buffer.AsSpan(offset);
 		if (isIeeeFloat && fmt.BitsPerSample == 32)
 		{
-			return BitConverter.ToSingle(buffer, offset);
+			return BinaryPrimitives.ReadSingleLittleEndian(span);
 		}
 		if (fmt.BitsPerSample == 16)
 		{
-			return (float)BitConverter.ToInt16(buffer, offset) / 32768f;
+			return (float)BinaryPrimitives.ReadInt16LittleEndian(span) / 32768f;
 		}
 		if (fmt.BitsPerSample == 24)
 		{
-			return (float)(buffer[offset] | (buffer[offset + 1] << 8) | ((sbyte)buffer[offset + 2] << 16)) / 8388608f;
+			return (float)(span[0] | (span[1] << 8) | ((sbyte)span[2] << 16)) / 8388608f;
 		}
 		if (fmt.BitsPerSample == 32)
 		{
-			return (float)BitConverter.ToInt32(buffer, offset) / 2147483648f;
+			return (float)BinaryPrimitives.ReadInt32LittleEndian(span) / 2147483648f;
 		}
 		return 0f;
 	}
@@ -800,11 +804,11 @@ public sealed class AudioCaptureService : IDisposable
 		}
 	}
 
+	[MethodImpl(MethodImplOptions.AggressiveInlining)]
 	private static void WriteS16(byte[] buf, int sampleIndex, float value)
 	{
 		short num = (short)(value * 32767f);
-		buf[sampleIndex * 2] = (byte)(num & 0xFF);
-		buf[sampleIndex * 2 + 1] = (byte)((num >> 8) & 0xFF);
+		BinaryPrimitives.WriteInt16LittleEndian(buf.AsSpan(sampleIndex * 2), num);
 	}
 
 	public Task StopAsync()

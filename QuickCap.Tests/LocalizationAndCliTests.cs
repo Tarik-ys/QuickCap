@@ -304,7 +304,7 @@ public sealed class LocalizationAndCliTests : IDisposable
         CliOptions autoLang = CliArguments.Parse(new[] { "--lang=auto" });
         Assert.Equal("auto", autoLang.LanguageOverride);
 
-        Assert.StartsWith("QuickCap 2.3", CliArguments.FormatVersion(), StringComparison.Ordinal);
+        Assert.StartsWith("QuickCap 2.4", CliArguments.FormatVersion(), StringComparison.Ordinal);
         string helpText = CliArguments.FormatHelp();
         Assert.Contains("--help", helpText, StringComparison.Ordinal);
         Assert.Contains("--version", helpText, StringComparison.Ordinal);
@@ -336,7 +336,7 @@ public sealed class LocalizationAndCliTests : IDisposable
         JsonElement root = doc.RootElement;
 
         Assert.Equal(JsonValueKind.Object, root.ValueKind);
-        Assert.StartsWith("2.3", root.GetProperty("version").GetString(), StringComparison.Ordinal);
+        Assert.StartsWith("2.4", root.GetProperty("version").GetString(), StringComparison.Ordinal);
         Assert.False(string.IsNullOrWhiteSpace(root.GetProperty("osDescription").GetString()));
         Assert.False(string.IsNullOrWhiteSpace(root.GetProperty("runtimeDescription").GetString()));
         Assert.False(string.IsNullOrWhiteSpace(root.GetProperty("processArchitecture").GetString()));

@@ -12,15 +12,19 @@ using QuickCap.Models;
 
 namespace QuickCap.Services;
 
-public sealed class MediaToolsService
+public sealed partial class MediaToolsService
 {
-	private static readonly Regex OutTimeRegex = new Regex("out_time_us=(\\d+)", RegexOptions.Compiled);
+	[GeneratedRegex("out_time_us=(\\d+)", RegexOptions.CultureInvariant)]
+	private static partial Regex OutTimeRegex();
 
-	private static readonly Regex DurationRegex = new Regex(@"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", RegexOptions.Compiled);
+	[GeneratedRegex(@"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", RegexOptions.CultureInvariant)]
+	private static partial Regex DurationRegex();
 
-	private static readonly Regex VideoStreamRegex = new Regex(@"Stream\s+#\d+:\d+[^:]*:\s*Video:\s*([^\s,]+).*?,\s*\b(\d{2,5})x(\d{2,5})\b(?:[^\n]*?,\s*(\d+(?:\.\d+)?)\s*(?:fps|tbr))?", RegexOptions.Compiled);
+	[GeneratedRegex(@"Stream\s+#\d+:\d+[^:]*:\s*Video:\s*([^\s,]+).*?,\s*\b(\d{2,5})x(\d{2,5})\b(?:[^\n]*?,\s*(\d+(?:\.\d+)?)\s*(?:fps|tbr))?", RegexOptions.CultureInvariant)]
+	private static partial Regex VideoStreamRegex();
 
-	private static readonly Regex AudioStreamRegex = new Regex(@"Stream\s+#\d+:\d+[^:]*:\s*Audio:", RegexOptions.Compiled);
+	[GeneratedRegex(@"Stream\s+#\d+:\d+[^:]*:\s*Audio:", RegexOptions.CultureInvariant)]
+	private static partial Regex AudioStreamRegex();
 
 	public async Task<MediaInfo?> ProbeAsync(string filePath, CancellationToken ct = default(CancellationToken))
 	{
@@ -102,7 +106,7 @@ public sealed class MediaToolsService
 			return null;
 		}
 		double durationSeconds = 0.0;
-		Match durMatch = DurationRegex.Match(stderr);
+		Match durMatch = DurationRegex().Match(stderr);
 		if (durMatch.Success
 			&& int.TryParse(durMatch.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int hours)
 			&& int.TryParse(durMatch.Groups[2].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int minutes)
@@ -113,7 +117,7 @@ public sealed class MediaToolsService
 		int width = 0;
 		int height = 0;
 		string videoCodec = "unknown";
-		Match vidMatch = VideoStreamRegex.Match(stderr);
+		Match vidMatch = VideoStreamRegex().Match(stderr);
 		if (vidMatch.Success)
 		{
 			videoCodec = vidMatch.Groups[1].Value;
@@ -124,7 +128,7 @@ public sealed class MediaToolsService
 				fps = parsedFps;
 			}
 		}
-		bool hasAudio = AudioStreamRegex.IsMatch(stderr);
+		bool hasAudio = AudioStreamRegex().IsMatch(stderr);
 		if (width == 0 && height == 0 && durationSeconds <= 0.0 && !hasAudio)
 		{
 			return null;
@@ -391,7 +395,7 @@ public sealed class MediaToolsService
 					{
 						break;
 					}
-					Match match = OutTimeRegex.Match(text2);
+					Match match = OutTimeRegex().Match(text2);
 					if (match.Success && long.TryParse(match.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var result) && totalDurationSeconds > 0.0)
 					{
 						double value = Math.Clamp((double)result / 1000000.0 / totalDurationSeconds, 0.0, 0.99);

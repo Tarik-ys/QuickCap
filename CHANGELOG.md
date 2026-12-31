@@ -5,6 +5,23 @@ All notable changes to **QuickCap** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] - 2026-12-31
+
+### Performance & Optimizations
+- **`FrozenDictionary` Localization (`LocalizationService`)**: Converted `en`, `tr`, and `de` lookup dictionaries to `FrozenDictionary<string, string>` (`System.Collections.Frozen`) for faster O(1) lookups and lower memory overhead with 100% key and placeholder parity.
+- **`[GeneratedRegex]` Source Generators**: Replaced `new Regex(..., RegexOptions.Compiled)` fields in `MediaToolsService`, `InstantReplayService`, and `FilenameTemplateService` with compile-time `[GeneratedRegex]` partial methods to reduce startup JIT/IL overhead and speed up matching.
+- **Zero-Alloc / Low-Alloc Hot Paths**:
+  - `FilenameTemplateService`: Switched invalid character checks to SIMD-accelerated `SearchValues<char>`, fast-path skipping `StringBuilder` allocations on clean inputs, and avoided unnecessary substring copies.
+  - `RecordingProfileService`: Replaced repeated `Path.GetInvalidFileNameChars()` and LINQ `.Where(...).ToArray()` allocations with static `SearchValues<char>` and stack-allocated `Span<char>` key normalization.
+  - `StorageMaintenanceService`: Removed LINQ `.Sum()`, `.OrderBy().ThenBy()`, and `.ToLowerInvariant()` allocations in favor of direct loops, in-place `List.Sort`, and ordinal case-insensitive extension checks.
+  - `EncoderDetector`: Replaced closure-based `FirstOrDefault` in `GetDisplayName` with a zero-alloc `foreach` loop.
+  - `AudioCaptureService`: Switched `ReadSample` and `WriteS16` hot paths to inlined `BinaryPrimitives` little-endian reads/writes.
+- **Lazy Tray Icons (`QuickCapApplicationContext`)**: Create only `TrayIconStatus.Ready` eagerly at startup and lazily allocate non-initial GDI status icons on first transition via `GetOrCreateStatusIcon`, disposing all created icons cleanly in `Dispose(bool)`.
+- **Tests**: Added `PerformanceOptimizationTests` covering `FrozenDictionary`, `[GeneratedRegex]`, `StereoFloatRingBuffer`, lazy tray icon caching, and `SearchValues`/`Span<char>` behavior.
+
+### Changed
+- Version bumped to `2.4.0` across `QuickCap.csproj`, `AssemblyInfo.cs`, CLI fallback, docs, banner, and packaging manifests.
+
 ## [2.3.0] - 2026-12-31
 
 ### Added

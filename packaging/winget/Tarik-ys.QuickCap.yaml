@@ -1,8 +1,8 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.singleton.1.6.0.schema.json
-# Note: Populate InstallerSha256 from SHA256SUMS.txt after the v2.3.0 GitHub Release is published.
+# Note: Populate InstallerSha256 from SHA256SUMS.txt after the v2.4.0 GitHub Release is published.
 
 PackageIdentifier: Tarik-ys.QuickCap
-PackageVersion: 2.3.0
+PackageVersion: 2.4.0
 PackageLocale: en-US
 Publisher: Tarik-ys
 PublisherUrl: https://github.com/Tarik-ys
@@ -29,7 +29,7 @@ Tags:
   - annotation
   - portable
   - dotnet
-ReleaseNotesUrl: https://github.com/Tarik-ys/QuickCap/releases/tag/v2.3.0
+ReleaseNotesUrl: https://github.com/Tarik-ys/QuickCap/releases/tag/v2.4.0
 InstallationNotes: >-
   Extracts the self-contained QuickCap portable bundle (QuickCap.exe, portable.flag, and ffmpeg.exe)
   and registers the 'quickcap' portable command alias.
@@ -41,7 +41,7 @@ Installers:
     NestedInstallerFiles:
       - RelativeFilePath: QuickCap.exe
         PortableCommandAlias: quickcap
-    InstallerUrl: https://github.com/Tarik-ys/QuickCap/releases/download/v2.3.0/QuickCap-2.3.0-win-x64-portable.zip
+    InstallerUrl: https://github.com/Tarik-ys/QuickCap/releases/download/v2.4.0/QuickCap-2.4.0-win-x64-portable.zip
     ReleaseDate: "2026-12-17"
     UpgradeBehavior: install
 ManifestType: singleton
